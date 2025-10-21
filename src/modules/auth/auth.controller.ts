@@ -24,7 +24,7 @@ export class AuthController {
   async login(@Body() loginDto: LoginDto) {
     const logger = new Logger('AuthController');
     logger.log('📥 Login request received:', { email: loginDto.email });
-    
+
     try {
       const result = await this.authService.login(loginDto);
       logger.log('✅ Login successful');
@@ -32,7 +32,7 @@ export class AuthController {
       return {
         statusCode: HttpStatus.OK,
         message: 'Login successful',
-        ...result
+        ...result,
       };
     } catch (error) {
       logger.error('❌ Login failed:', error);

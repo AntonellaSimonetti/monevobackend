@@ -1,4 +1,9 @@
-import { Injectable, ConflictException, NotFoundException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+  Logger,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
@@ -15,7 +20,7 @@ export class UsersService {
   async create(createUserDto: CreateUserDto): Promise<IUser> {
     const logger = new Logger('UsersService');
     logger.log('==== Starting User Creation ====');
-    
+
     // verifica si el usuario ya existe
     const existingUser = await this.userModel.findOne({
       $or: [
@@ -32,11 +37,11 @@ export class UsersService {
     }
 
     logger.log('✅ User does not exist, proceeding with creation');
-    
+
     // Hash de la contraseña con configuración específica
     const salt = await bcrypt.genSalt(10); // Usando 10 rounds específicamente
     const hashedPassword = await bcrypt.hash(createUserDto.password, salt);
-    
+
     logger.log('✅ Password hashed successfully');
     logger.log('Original password length:', createUserDto.password.length);
     logger.log('Hashed password length:', hashedPassword.length);
@@ -50,7 +55,7 @@ export class UsersService {
     const savedUser = await user.save();
     logger.log('✅ User saved successfully');
     logger.log('Saved password hash:', savedUser.password);
-    
+
     return savedUser;
   }
 
@@ -70,31 +75,34 @@ export class UsersService {
     const logger = new Logger('UsersService');
     logger.log('\n🔍 ==== BÚSQUEDA DE USUARIO POR EMAIL ==== 🔍');
     logger.log('Email a buscar:', email);
-    
+
     // Buscar el usuario por email
     const user = await this.userModel.findOne({ email: email }).exec();
-    
+
     if (user) {
       logger.log('✅ Usuario encontrado');
       logger.log('Datos del usuario:', {
         id: user._id,
         email: user.email,
-        username: user.username
+        username: user.username,
       });
 
       // Debug adicional del documento
-      logger.log('Documento completo:', JSON.stringify(user.toObject(), null, 2));
+      logger.log(
+        'Documento completo:',
+        JSON.stringify(user.toObject(), null, 2),
+      );
     } else {
       logger.log('❌ Usuario no encontrado');
-      
+
       // Debug adicional
       const allUsers = await this.userModel.find({}, { email: 1 }).exec();
       logger.log('📋 Todos los usuarios en la base de datos:');
-      allUsers.forEach(u => {
+      allUsers.forEach((u) => {
         logger.log(`- Email: ${u.email}`);
       });
     }
-    
+
     return user;
   }
 

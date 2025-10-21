@@ -1,58 +1,47 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
-import { BaseDocument } from '../../../common/schemas/base.schema';
-
-export type ChallengeDocument = BaseDocument & Challenge;
-
-export enum ChallengeType {
-  DAILY = 'daily',
-  WEEKLY = 'weekly',
-  MONTHLY = 'monthly',
-  SPECIAL = 'special',
-}
+import { Document } from 'mongoose';
 
 export enum ChallengeStatus {
   ACTIVE = 'active',
   COMPLETED = 'completed',
-  FAILED = 'failed',
-  EXPIRED = 'expired',
 }
 
-@Schema({
-  timestamps: true,
-  collection: 'challenges',
-})
+interface Reward {
+  coins: number;
+  item: string;
+}
+
+@Schema({ timestamps: true })
 export class Challenge {
-  static name = 'Challenge';
   @Prop({ required: true })
-  title: string;
+  name: string;
 
   @Prop({ required: true })
   description: string;
 
-  @Prop({ type: String, enum: ChallengeType, required: true })
-  type: ChallengeType;
+  @Prop({ required: true, default: 0 })
+  progress: number;
 
   @Prop({ required: true })
-  points: number;
+  target: number;
 
-  @Prop({ required: true })
-  diamonds: number;
+  @Prop({
+    type: {
+      coins: { type: Number, required: true },
+      item: { type: String, required: true }
+    },
+    required: true,
+    _id: false
+  })
+  reward: Reward;
 
-  @Prop({ required: true })
-  startDate: Date;
-
-  @Prop({ required: true })
-  endDate: Date;
-
-  @Prop({ type: Object, required: true })
-  conditions: Record<string, any>;
-
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], autopopulate: true })
-  participants: Types.ObjectId[];
-
-  @Prop({ type: Map, of: String, default: new Map() })
-  participantStatus: Map<string, ChallengeStatus>;
+  @Prop({ 
+    type: String, 
+    enum: ChallengeStatus,
+    default: ChallengeStatus.ACTIVE 
+  })
+  status: ChallengeStatus;
 }
 
+export type ChallengeDocument = Challenge & Document;
 export const ChallengeSchema = SchemaFactory.createForClass(Challenge);
