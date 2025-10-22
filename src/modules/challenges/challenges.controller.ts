@@ -28,9 +28,9 @@ export class ChallengesController {
     return challenge;
   }
 
-  @Put(':id/progress')
-  async incrementProgress(@Param('id') id: string): Promise<Challenge> {
-    const updatedChallenge = await this.challengesService.incrementProgress(id);
+  @Put(':id/count')
+  async incrementCount(@Param('id') id: string): Promise<Challenge> {
+    const updatedChallenge = await this.challengesService.incrementCount(id);
     if (!updatedChallenge) {
       throw new NotFoundException('Desafío no encontrado o ya completado');
     }

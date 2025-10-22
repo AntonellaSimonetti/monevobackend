@@ -8,39 +8,93 @@ import { CreateChallengeDto } from './dto/create-challenge.dto';
 export class ChallengesService implements OnModuleInit {
   private defaultChallenges: CreateChallengeDto[] = [
     {
-      name: "CAFÉ CONSCIENTE",
-      description: "No compres café fuera por 7 días",
-      target: 7,
-      reward: {
-        coins: 25,
-        item: "Poción de Energía"
-      }
-    },
-    {
-      name: "TRANSPORTE INTELIGENTE",
-      description: "Usa transporte público o camina 5 veces esta semana",
+      name: "Desafío Almuerzo Casero",
+      description: "Prepará tu propia comida y evitá comprar almuerzo afuera.",
       target: 5,
       reward: {
-        coins: 40,
+        coins: 25,
         item: "Botas de Velocidad"
       }
     },
     {
-      name: "PRESUPUESTO MENSUAL",
-      description: "Mantente dentro del presupuesto todo el mes",
-      target: 30,
+      name: "El Guardián del Ahorro",
+      description: "Apartá una pequeña parte de tus ingresos diarios y no la toques hasta el final del mes.",
+      target: 12,
       reward: {
-        coins: 100,
-        item: "Espada de Hierro"
+        coins: 50,
+        item: "Espada de Diamante"
       }
     },
     {
-      name: "MAESTRO DEL REGISTRO",
-      description: "Registra gastos por 15 días consecutivos",
+      name: "El Hechizo Anticapricho",
+      description: "Resistí la tentación de comprar algo impulsivamente.",
+      target: 7,
+      reward: {
+        coins: 20,
+        item: "Casco de Enfoque"
+      }
+    },
+    {
+      name: "El Guardián del Hogar",
+      description: "Buscá tres formas de ahorrar en casa.",
+      target: 8,
+      reward: {
+        coins: 25,
+        item: "Escudo Reforzado"
+      }
+    },
+    {
+      name: "Domador de la Tarjeta",
+      description: "No uses la tarjeta de crédito. Pagá solo con efectivo o débito.",
+      target: 6,
+      reward: {
+        coins: 30,
+        item: "Botas de Ligereza"
+      }
+    },
+    {
+      name: "Cazador de Ofertas",
+      description: "Compará precios antes de comprar algo importante al menos 3 veces.",
+      target: 7,
+      reward: {
+        coins: 25,
+        item: "Espada Corta"
+      }
+    },
+    {
+      name: "Semana sin Delivery",
+      description: "Evitá pedir delivery o comprar comidas preparadas.",
+      target: 7,
+      reward: {
+        coins: 30,
+        item: "Botas de Resistencia"
+      }
+    },
+    {
+      name: "El Registro Dorado",
+      description: "Anotá todos tus gastos.",
       target: 15,
       reward: {
-        coins: 75,
-        item: "Escudo Mágico"
+        coins: 40,
+        item: "Casco de Visión"
+      }
+    },
+    {
+      name: "Maestro del Supermercado",
+      description: "Antes de ir al supermercado, hacé una lista y respetala.",
+      target: 7,
+      reward: {
+        coins: 25,
+        item: "Escudo de Disciplina"
+      }
+    },
+    {
+      name: "El Desafío Sin Gastar",
+      description: "Elegí un día completo de la semana y comprometete a no gastar nada de dinero.",
+      target: 8,
+      reward: {
+        coins: 40,
+        item: "Escudo de Autocontrol"
       }
     }
   ];
@@ -67,7 +121,7 @@ export class ChallengesService implements OnModuleInit {
     try {
       const challenges = this.defaultChallenges.map(challenge => ({
         ...challenge,
-        progress: 0,
+        count: 0,
         status: ChallengeStatus.ACTIVE
       }));
 
@@ -84,7 +138,7 @@ export class ChallengesService implements OnModuleInit {
   async create(createChallengeDto: CreateChallengeDto): Promise<Challenge> {
     const challenge = new this.challengeModel({
       ...createChallengeDto,
-      progress: 0,
+      count: 0,
       status: ChallengeStatus.ACTIVE,
     });
     return challenge.save();
@@ -98,14 +152,14 @@ export class ChallengesService implements OnModuleInit {
     return this.challengeModel.findById(id).exec();
   }
 
-  async incrementProgress(id: string): Promise<Challenge | null> {
+  async incrementCount(id: string): Promise<Challenge | null> {
     const challenge = await this.challengeModel.findById(id).exec();
     if (!challenge || challenge.status === ChallengeStatus.COMPLETED) {
       return null;
     }
 
-    const updatedProgress = challenge.progress + 1;
-    const newStatus = updatedProgress >= challenge.target 
+    const updatedCount = challenge.count + 1;
+    const newStatus = updatedCount >= challenge.target 
       ? ChallengeStatus.COMPLETED 
       : ChallengeStatus.ACTIVE;
 
@@ -113,7 +167,7 @@ export class ChallengesService implements OnModuleInit {
       id,
       { 
         $set: { 
-          progress: updatedProgress,
+          count: updatedCount,
           status: newStatus
         } 
       },

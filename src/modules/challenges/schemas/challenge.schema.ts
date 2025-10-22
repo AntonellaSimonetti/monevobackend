@@ -20,7 +20,7 @@ export class Challenge {
   description: string;
 
   @Prop({ required: true, default: 0 })
-  progress: number;
+  count: number;
 
   @Prop({ required: true })
   target: number;
