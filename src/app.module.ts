@@ -10,6 +10,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { ChallengesModule } from './modules/challenges/challenges.module';
+import { InternalTransactionModule } from './modules/internal-transaction/internal-transaction.module';
+import { ItemsModule } from './modules/items/items.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -39,6 +41,8 @@ import databaseConfig from './config/database.config';
     UsersModule,
     ExpensesModule,
     ChallengesModule,
+    InternalTransactionModule,
+    ItemsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
