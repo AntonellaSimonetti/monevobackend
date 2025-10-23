@@ -6,10 +6,9 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import * as bcrypt from 'bcrypt';
-import { InternalTransaction } from './schema/internalTransaction.schema';
-import { IInternalTransaction } from './interfaces/internalTransaction.interface';
-import { createInternalTransaction } from './dto/create-internal-Transaction.dto';
+import { InternalTransaction } from './schema/internal-transaction.schema';
+import { IInternalTransaction } from './interfaces/internal-transaction.interface';
+import { CreateInternalTransactionDto } from './dto/create-internal-transaction.dto';
 
 @Injectable()
 export class InternalTransactionService {
@@ -18,7 +17,7 @@ export class InternalTransactionService {
     private readonly interTranModel: Model<IInternalTransaction>,
   ) {}
   async create(
-    createInterTranDto: createInternalTransaction,
+    createInterTranDto: CreateInternalTransactionDto,
   ): Promise<IInternalTransaction> {
     const transaction = new this.interTranModel({ ...createInterTranDto });
     const savedTransaction = await transaction.save();
