@@ -1,4 +1,11 @@
-import { IsOptional, IsNumber, Min, Max, IsString, IsDate } from 'class-validator';
+import {
+  IsOptional,
+  IsNumber,
+  Min,
+  Max,
+  IsString,
+  IsDate,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
@@ -22,7 +29,10 @@ export class UpdateUserDto {
   @Min(0)
   experience?: number;
 
-  @ApiProperty({ required: false, description: 'Experience needed for next level' })
+  @ApiProperty({
+    required: false,
+    description: 'Experience needed for next level',
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)
@@ -58,7 +68,10 @@ export class UpdateUserDto {
   @Min(0)
   streak?: number;
 
-  @ApiProperty({ required: false, description: 'List of unlocked achievements' })
+  @ApiProperty({
+    required: false,
+    description: 'List of unlocked achievements',
+  })
   @IsOptional()
   @IsString({ each: true })
   achievements?: string[];
@@ -69,13 +82,19 @@ export class UpdateUserDto {
   @Type(() => Date)
   lastActivityDate?: Date;
 
-  @ApiProperty({ required: false, description: 'Number of registered transactions' })
+  @ApiProperty({
+    required: false,
+    description: 'Number of registered transactions',
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)
   transactionsRegistered?: number;
 
-  @ApiProperty({ required: false, description: 'Number of completed challenges' })
+  @ApiProperty({
+    required: false,
+    description: 'Number of completed challenges',
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)

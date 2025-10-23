@@ -20,7 +20,7 @@ export enum TransactionCategory {
   EDUCATION = 'education',
   SHOPPING = 'shopping',
   OTHER_EXPENSE = 'other_expense',
-  
+
   // Ingresos
   SALARY = 'salary',
   FREELANCE = 'freelance',
@@ -35,7 +35,12 @@ export enum TransactionCategory {
 })
 export class Transaction {
   static name = 'Transaction';
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, autopopulate: true })
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    required: true,
+    autopopulate: true,
+  })
   userId: Types.ObjectId;
 
   @Prop({ required: true })

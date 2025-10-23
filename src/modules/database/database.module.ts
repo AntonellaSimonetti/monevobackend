@@ -1,8 +1,14 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from '../users/schemas/user.schema';
-import { Transaction, TransactionSchema } from '../transactions/schemas/transaction.schema';
-import { Challenge, ChallengeSchema } from '../challenges/schemas/challenge.schema';
+import {
+  Transaction,
+  TransactionSchema,
+} from '../transactions/schemas/transaction.schema';
+import {
+  Challenge,
+  ChallengeSchema,
+} from '../challenges/schemas/challenge.schema';
 import { Reward, RewardSchema } from '../rewards/schemas/reward.schema';
 
 @Module({

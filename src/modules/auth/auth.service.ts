@@ -21,25 +21,31 @@ export class AuthService {
     // 1. Buscar usuario
     logger.log('🔍 Iniciando búsqueda de usuario...');
     const user = await this.usersService.findByEmail(email);
-    
+
     if (!user) {
       logger.log('❌ Usuario no encontrado en la base de datos');
       logger.log('Email buscado:', email);
       return null;
     }
-    
+
     logger.log('Comparando emails:');
     logger.log('Email buscado :', email);
     logger.log('Email en DB   :', user.email);
 
     logger.log('✅ Usuario encontrado en la base de datos');
     logger.log('📝 Datos del usuario encontrado:');
-    logger.log(JSON.stringify({
-      id: user._id,
-      email: user.email,
-      username: user.username,
-      storedHash: user.password,
-    }, null, 2));
+    logger.log(
+      JSON.stringify(
+        {
+          id: user._id,
+          email: user.email,
+          username: user.username,
+          storedHash: user.password,
+        },
+        null,
+        2,
+      ),
+    );
 
     // 2. Generar un nuevo hash de la contraseña proporcionada para comparar
     try {
@@ -55,38 +61,51 @@ export class AuthService {
       logger.log('\n🔍 Validaciones previas:');
       logger.log(`Longitud de contraseña: ${password.length}`);
       logger.log(`Longitud de hash almacenado: ${user.password.length}`);
-      
+
       // Ahora hacemos la comparación real
       logger.log('\n🔍 Comparando contraseñas...');
       const isMatch = await bcrypt.compare(password, user.password);
-      logger.log(`📊 Resultado de la comparación: ${isMatch ? '✅ COINCIDE' : '❌ NO COINCIDE'}`);
-      
+      logger.log(
+        `📊 Resultado de la comparación: ${isMatch ? '✅ COINCIDE' : '❌ NO COINCIDE'}`,
+      );
+
       // Debug adicional si no hay coincidencia
       if (!isMatch) {
         logger.log('🔍 Información de depuración adicional:');
-        logger.log('Caracteres iniciales del hash almacenado:', user.password.substring(0, 10));
-        logger.log('Hash almacenado es válido:', user.password.startsWith('$2b$') || user.password.startsWith('$2a$'));
+        logger.log(
+          'Caracteres iniciales del hash almacenado:',
+          user.password.substring(0, 10),
+        );
+        logger.log(
+          'Hash almacenado es válido:',
+          user.password.startsWith('$2b$') || user.password.startsWith('$2a$'),
+        );
       }
 
       if (isMatch) {
         logger.log('🎉 Autenticación exitosa!');
         const userObject = user.toObject ? user.toObject() : user;
         const { password: _, ...result } = userObject;
-        logger.log('🔄 Objeto de usuario a devolver:', JSON.stringify(result, null, 2));
+        logger.log(
+          '🔄 Objeto de usuario a devolver:',
+          JSON.stringify(result, null, 2),
+        );
         return result;
       } else {
         logger.log('❌ Las contraseñas no coinciden');
         logger.log('⚠️ Esto puede deberse a:');
         logger.log('1. La contraseña ingresada es incorrecta');
         logger.log('2. El hash almacenado está corrupto');
-        logger.log('3. El proceso de hashing está usando diferentes configuraciones');
+        logger.log(
+          '3. El proceso de hashing está usando diferentes configuraciones',
+        );
       }
     } catch (error) {
       logger.error('⚠️ Error durante la comparación:', error);
       logger.error('Detalles del error:', {
         name: error.name,
         message: error.message,
-        stack: error.stack
+        stack: error.stack,
       });
     }
 
@@ -99,7 +118,7 @@ export class AuthService {
     logger.log(`Login attempt for email: ${loginDto.email}`);
 
     const user = await this.validateUser(loginDto.email, loginDto.password);
-    
+
     if (!user) {
       logger.log('❌ Login failed: validateUser returned null');
       throw new UnauthorizedException('Invalid credentials');
@@ -108,7 +127,7 @@ export class AuthService {
     logger.log('✅ User validation successful');
     logger.log('📄 User object received:', JSON.stringify(user, null, 2));
     logger.log('Generating JWT token...');
-    
+
     const payload: JwtPayload = {
       sub: user._id.toString(),
       email: user.email,
@@ -122,7 +141,7 @@ export class AuthService {
       access_token,
       user,
     };
-    
+
     logger.log('📤 Sending response:', JSON.stringify(response, null, 2));
     return response;
   }
@@ -132,7 +151,7 @@ export class AuthService {
     logger.log('\n📝 ==== REGISTRO DE USUARIO ==== 📝');
     logger.log('Datos de registro:', {
       email: createUserDto.email,
-      password: createUserDto.password ? 'PRESENTE' : 'AUSENTE'
+      password: createUserDto.password ? 'PRESENTE' : 'AUSENTE',
     });
 
     const user = await this.usersService.create(createUserDto);
