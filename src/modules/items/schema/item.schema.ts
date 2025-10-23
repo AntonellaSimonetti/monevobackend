@@ -40,3 +40,5 @@ export class Item {
   @Prop({ type: String, enum: ItemCategory, required: true })
   category: ItemCategory;
 }
+
+export const ItemSchema = SchemaFactory.createForClass(Item);

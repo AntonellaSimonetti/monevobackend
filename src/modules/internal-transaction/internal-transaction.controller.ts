@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { InternalTransactionService } from './internal-transaction.service';
-import { createInternalTransaction } from './dto/create-internal-Transaction.dto';
-import { IInternalTransaction } from './interfaces/internalTransaction.interface';
+import { CreateInternalTransactionDto } from './dto/create-internal-transaction.dto';
+import { IInternalTransaction } from './interfaces/internal-transaction.interface';
 
 @Controller('internal-transaction')
 export class InternalTransactionController {
@@ -11,7 +11,7 @@ export class InternalTransactionController {
 
   @Post()
   async create(
-    @Body() createInterTran: createInternalTransaction,
+    @Body() createInterTran: CreateInternalTransactionDto,
   ): Promise<IInternalTransaction> {
     return this.internalTransactionService.create(createInterTran);
   }
