@@ -7,7 +7,10 @@ export class BaseUserDto {
   @MinLength(3)
   username: string;
 
-  @ApiProperty({ example: 'user@example.com', description: 'User email address' })
+  @ApiProperty({
+    example: 'user@example.com',
+    description: 'User email address',
+  })
   @IsEmail()
   email: string;
 

@@ -52,7 +52,7 @@ export class UsersController {
   })
   async findAll() {
     const users = await this.usersService.findAll();
-    return users.map(user => new UserResponseDto(user));
+    return users.map((user) => new UserResponseDto(user));
   }
 
   @Get(':id')

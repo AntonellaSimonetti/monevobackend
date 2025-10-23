@@ -5,7 +5,8 @@ import { BaseUserDto } from './base-user.dto';
 export class CreateUserDto extends BaseUserDto {
   @ApiProperty({
     example: 'MyP@ssw0rd123',
-    description: 'User password - Must contain at least 8 characters, one uppercase, one lowercase, one number and one special character',
+    description:
+      'User password - Must contain at least 8 characters, one uppercase, one lowercase, one number and one special character',
   })
   @IsString()
   @MinLength(8)
