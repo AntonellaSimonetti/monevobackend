@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Challenge, ChallengeStatus, ChallengeDocument } from './schemas/challenge.schema';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 
@@ -150,6 +150,17 @@ export class ChallengesService implements OnModuleInit {
 
   async findOne(id: string): Promise<Challenge | null> {
     return this.challengeModel.findById(id).exec();
+  }
+
+  async getUserCompletedChallenges(userId: Types.ObjectId): Promise<Challenge[]> {
+    return this.challengeModel.find({
+      'participants': {
+        $elemMatch: {
+          userId: userId,
+          status: ChallengeStatus.COMPLETED
+        }
+      }
+    }).exec();
   }
 
   async incrementCount(id: string): Promise<Challenge | null> {

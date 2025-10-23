@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import * as mongooseAutopopulate from 'mongoose-autopopulate';
+import mongooseAutopopulate from 'mongoose-autopopulate'; //import * as mongooseAutopopulate from 'mongoose-autopopulate';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './modules/database/database.module';
