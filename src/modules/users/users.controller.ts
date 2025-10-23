@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   HttpStatus,
+  Request,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -26,6 +27,18 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @ApiBearerAuth()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  @Get('me')
+  @ApiOperation({ summary: 'Get current user data' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Return current user data',
+    type: UserResponseDto,
+  })
+  async getCurrentUser(@Request() req) {
+    const user = await this.usersService.findOne(req.user.id);
+    return new UserResponseDto(user);
+  }
 
   @Post()
   @ApiOperation({ summary: 'Create a new user' })
