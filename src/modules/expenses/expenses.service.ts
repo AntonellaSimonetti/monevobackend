@@ -20,7 +20,8 @@ export class ExpensesService {
     return savedTransaction;
   }
 
-  async findById(id: string): Promise<ITransaction[]> {
+  //Recibe el id del usuario para ver todas sus transacciones
+  async findAllById(id: string): Promise<ITransaction[]> {
     const transactions = await this.transactionModel
       .find({ userId: id })
       .exec();

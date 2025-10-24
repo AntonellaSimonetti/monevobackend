@@ -22,16 +22,16 @@ export enum ItemCategory {
 export class Item {
   static name = 'Item';
 
-  @Prop({ name: true })
+  @Prop({ required: true })
   name: string;
 
   @Prop({ type: String, enum: ItemRatity, required: true })
   rarity: ItemRatity;
 
-  @Prop({ name: true })
+  @Prop({ required: true })
   description: string;
 
-  @Prop({ required: true })
+  @Prop({ required: false })
   effect?: string;
 
   @Prop({ required: true })
@@ -40,3 +40,5 @@ export class Item {
   @Prop({ type: String, enum: ItemCategory, required: true })
   category: ItemCategory;
 }
+
+export const ItemSchema = SchemaFactory.createForClass(Item);

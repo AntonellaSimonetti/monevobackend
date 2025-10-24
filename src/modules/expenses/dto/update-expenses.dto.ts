@@ -25,4 +25,12 @@ export class UpdateExpenses {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsNumber()
+  pointsEarned?: number;
+
+  @IsOptional()
+  @IsString()
+  tags?: string[];
 }

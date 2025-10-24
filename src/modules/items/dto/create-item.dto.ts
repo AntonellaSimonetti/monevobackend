@@ -1,4 +1,10 @@
-import { IsString, IsEnum, IsNotEmpty, IsNumber } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+} from 'class-validator';
 import { ItemCategory, ItemRatity } from '../schema/item.schema';
 
 export class CreateItemDto {
@@ -15,6 +21,7 @@ export class CreateItemDto {
   description: string;
 
   @IsString()
+  @IsOptional()
   effect?: string;
 
   @IsNumber()

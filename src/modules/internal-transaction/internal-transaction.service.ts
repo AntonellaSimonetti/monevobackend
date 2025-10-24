@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import * as bcrypt from 'bcrypt';
 import { InternalTransaction } from './schema/internalTransaction.schema';
 import { IInternalTransaction } from './interfaces/internalTransaction.interface';
 import { createInternalTransaction } from './dto/create-internal-Transaction.dto';
@@ -27,8 +26,8 @@ export class InternalTransactionService {
 
   //async findOne() {}
 
-  async findAll(): Promise<IInternalTransaction[]> {
-    return this.interTranModel.find().exec();
+  async findAll(idUser: string): Promise<IInternalTransaction[]> {
+    return this.interTranModel.find({ userId: idUser }).exec();
   }
 
   //async update() {}

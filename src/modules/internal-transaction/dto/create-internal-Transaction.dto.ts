@@ -1,4 +1,4 @@
-import { IsString, IsDate } from 'class-validator';
+import { IsString, IsNumber, IsNotEmpty } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class createInternalTransaction {
@@ -6,14 +6,18 @@ export class createInternalTransaction {
     example: '1315315315',
     description: '',
   })
+  @ApiProperty()
   @IsString()
-  idUser: string;
+  @IsNotEmpty()
+  userId: string;
 
   @ApiProperty()
   @IsString()
-  idItem: string;
+  @IsNotEmpty()
+  itemId: string;
 
-  @ApiProperty()
-  @IsDate()
-  date: Date;
+  @ApiProperty({ example: '369' })
+  @IsNumber()
+  @IsNotEmpty()
+  totalAmount: number;
 }

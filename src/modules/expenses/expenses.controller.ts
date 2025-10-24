@@ -7,21 +7,24 @@ import {
   Param,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { ExpensesService } from './expenses.service';
 import { CreateExpensesDto } from './dto/create-expenses.dto';
-import { ITransaction } from './interfaces/transaction.interface';
 import { UpdateExpenses } from './dto/update-expenses.dto';
 import {
   ApiTags,
   ApiOperation,
   ApiResponse,
-  ApiParam,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import { TransactionResponseDto } from './interfaces/transaction-response.dto';
+import { TransactionResponseDto } from './dto/transaction-response.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+
 @ApiTags('expenses')
 @Controller('expenses')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class ExpensesController {
   constructor(private readonly expensesService: ExpensesService) {}
 
@@ -44,8 +47,8 @@ export class ExpensesController {
     description: 'Return all transactions.',
     type: TransactionResponseDto,
   })
-  async findById(@Param('id') userId: string) {
-    const transactions = await this.expensesService.findById(userId);
+  async findAllById(@Param('id') id: string) {
+    const transactions = await this.expensesService.findAllById(id);
     return transactions.map((t) => new TransactionResponseDto(t));
   }
 
