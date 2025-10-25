@@ -18,24 +18,26 @@ export enum ItemCategory {
 @Schema({
   timestamps: true,
   collection: 'items',
+  toObject: { virtuals: true },
+  toJSON: { virtuals: true },
 })
 export class Item {
   static name = 'Item';
 
-  @Prop({ name: true })
+  @Prop({ required: true })
   name: string;
 
   @Prop({ type: String, enum: ItemRatity, required: true })
   rarity: ItemRatity;
 
-  @Prop({ name: true })
+  @Prop({ required: true })
   description: string;
 
-  @Prop({ required: true })
+  @Prop({ required: false })
   effect?: string;
 
   @Prop({ required: true })
-  amount: number;
+  price: number;
 
   @Prop({ type: String, enum: ItemCategory, required: true })
   category: ItemCategory;
