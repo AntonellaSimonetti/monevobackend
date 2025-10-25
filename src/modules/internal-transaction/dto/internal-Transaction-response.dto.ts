@@ -10,10 +10,16 @@ export class InternalTransactionResponseDto {
   id: string;
 
   @Expose()
+  @Transform(
+    ({ obj }) => obj.userId?._id?.toString?.() ?? obj.userId?.toString(),
+  )
   @ApiProperty({ example: '113131' })
   userId: string;
 
   @Expose()
+  @Transform(
+    ({ obj }) => obj.itemId?._id?.toString?.() ?? obj.itemId?.toString(),
+  )
   @ApiProperty({ example: '9887541' })
   itemId: string;
 

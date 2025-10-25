@@ -47,7 +47,7 @@ export class ExpensesService {
 
     transactions.forEach((tx) => {
       workSheet.addRow([
-        tx.userId,
+        tx.userId._id.toString(),
         tx.amount,
         tx.type,
         tx.category,

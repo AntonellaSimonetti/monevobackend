@@ -49,7 +49,9 @@ export class ExpensesController {
     description: 'Return all transactions.',
     type: TransactionResponseDto,
   })
-  async findAllById(@Param('id') id: string) {
+  async findAllById(
+    @Param('id') id: string,
+  ): Promise<TransactionResponseDto[]> {
     const transactions = await this.expensesService.findAllById(id);
     return transactions.map((t) => new TransactionResponseDto(t));
   }
@@ -60,13 +62,21 @@ export class ExpensesController {
     @Res() res: Response,
   ): Promise<void> {
     const buffer = await this.expensesService.exportToExcel(id);
+    const now = new Date();
+    const formattedDate = now
+      .toISOString()
+      .replace('T', '_')
+      .replace(/[:.]/g, '-')
+      .slice(0, 19);
+
+    const fileName = `transactions-${formattedDate}.xlsx`;
     res
       .status(HttpStatus.OK)
       .header(
         'Content-Type',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       )
-      .header('Content-Disposition', 'attachment; filename="transactions.xlsx"')
+      .header('Content-Disposition', `attachment; filename="${fileName}"`)
       .send(buffer);
   }
 

@@ -37,7 +37,7 @@ export class Item {
   effect?: string;
 
   @Prop({ required: true })
-  amount: number;
+  price: number;
 
   @Prop({ type: String, enum: ItemCategory, required: true })
   category: ItemCategory;

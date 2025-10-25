@@ -14,7 +14,9 @@ export class TransactionResponseDto {
   id: string;
 
   @Expose()
-  @Transform(({ obj }) => obj.userId.toString())
+  @Transform(
+    ({ obj }) => obj.userId?._id?.toString?.() ?? obj.userId?.toString(),
+  )
   userId: string;
 
   @Expose()

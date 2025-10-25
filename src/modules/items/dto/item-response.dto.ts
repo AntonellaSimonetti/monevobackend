@@ -31,7 +31,7 @@ export class ItemResponseDto {
 
   @Expose()
   @ApiProperty({ example: '100' })
-  amount: number;
+  price: number;
 
   @Expose()
   @ApiProperty({ example: 'armas' })

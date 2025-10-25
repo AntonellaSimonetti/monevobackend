@@ -26,7 +26,7 @@ export class CreateItemDto {
 
   @IsNumber()
   @IsNotEmpty()
-  amount: number;
+  price: number;
 
   @IsEnum(ItemCategory)
   @IsNotEmpty()

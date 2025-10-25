@@ -15,11 +15,12 @@ export class UpdateItemDto {
   description?: string;
 
   @IsString()
+  @IsOptional()
   effect?: string;
 
   @IsNumber()
   @IsOptional()
-  amount?: number;
+  price?: number;
 
   @IsEnum(ItemCategory)
   @IsOptional()
