@@ -1,106 +1,219 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Enemy, EnemyDocument } from './schemas/enemy.schema';
 import { Battle, BattleDocument } from './schemas/battle.schema';
 import { StartBattleDto } from './dto/start-battle.dto';
+import { UseItemDto, ItemType } from './dto/use-item.dto';
+import { BattleTransformer } from './transformers/battle.transformer';
+import { BattleResponseDto } from './dto/response/battle.response.dto';
+import { AttackResponseDto } from './dto/response/attack.response.dto';
+import { UseItemResponseDto } from './dto/response/use-item.response.dto';
 
 @Injectable()
 export class SandboxService {
+  private readonly monthlyEnemies = [
+    {
+      nombre: "Zombie Corrupto",
+      nivel: 15,
+      maxHP: 150,
+      atk: 25,
+      habilidades: ["Mordisco Tóxico", "Rugido Aterrador"],
+      recompensas: ["100 monedas", "50 XP", "Poción de Vida"],
+      mes: 0
+    },
+    {
+      nombre: "Dragón de Fuego",
+      nivel: 18,
+      maxHP: 220,
+      atk: 32,
+      habilidades: ["Aliento Ígneo", "Garra Flamígera"],
+      recompensas: ["120 monedas", "70 XP", "Fragmento Escama"],
+      mes: 1
+    },
+    {
+      nombre: "Bruja de las Sombras",
+      nivel: 20,
+      maxHP: 240,
+      atk: 34,
+      habilidades: ["Maldición", "Brebaje Oscuro"],
+      recompensas: ["140 monedas", "90 XP", "Ampolla de Sombras"],
+      mes: 2
+    }
+  ];
+
   constructor(
-    @InjectModel(Enemy.name) private enemyModel: Model<EnemyDocument>,
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
+    private readonly battleTransformer: BattleTransformer
   ) {}
 
-  async findAllEnemies(): Promise<Enemy[]> {
-    return this.enemyModel.find().exec();
-  }
-
-  async getCurrentMonthEnemy(): Promise<Enemy | null> {
+  getCurrentMonthEnemy() {
     const currentMonth = new Date().getMonth();
-    const enemy = await this.enemyModel.findOne({ mes: currentMonth }).exec();
-    if (!enemy) {
-      return this.enemyModel.findOne({ mes: 0 }).exec();
-    }
-    return enemy;
+    return this.monthlyEnemies[currentMonth % this.monthlyEnemies.length];
   }
 
-  async findEnemyById(id: string): Promise<Enemy> {
-    const enemy = await this.enemyModel.findById(id).exec();
-    if (!enemy) {
-      throw new NotFoundException(`Enemy with ID ${id} not found`);
-    }
-    return enemy;
-  }
-
-  async startBattle(userId: Types.ObjectId, startBattleDto: StartBattleDto): Promise<Battle> {
-    const enemy = await this.findEnemyById(startBattleDto.enemyId.toString());
+  async startBattle(userId: Types.ObjectId): Promise<BattleResponseDto> {
     const date = new Date();
     
+    // Validar que sea el último día del mes
+    const lastDayOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    if (date.getDate() !== lastDayOfMonth) {
+      throw new BadRequestException('Las batallas solo están disponibles el último día del mes');
+    }
+
+    // Obtener el enemigo del mes actual
+    const currentMonth = date.getMonth();
+    const enemy = this.getEnemyByMonth(currentMonth);
+
     const battle = new this.battleModel({
       userId,
-      enemyId: enemy._id,
-      playerMaxHP: 100,
-      playerCurrentHP: 100,
-      enemyMaxHP: enemy.maxHP,
-      enemyCurrentHP: enemy.maxHP,
+      player: {
+        hp: 120,
+        maxHp: 120,
+        atk: 30,
+      },
+      enemy: {
+        hp: enemy.maxHP,
+        maxHp: enemy.maxHP,
+        atk: enemy.atk,
+        name: enemy.nombre,
+        level: enemy.nivel,
+        abilities: enemy.habilidades,
+        rewards: enemy.recompensas,
+      },
+      items: {
+        healthPotions: 3,
+        poisonPotions: 2,
+      },
       battleLog: ['¡La batalla comienza!'],
-      isCompleted: false,
-      playerWon: false,
+      isPlayerTurn: true,
+      status: 'ONGOING',
       month: date.getMonth(),
       year: date.getFullYear(),
     });
 
+    const savedBattle = await battle.save();
+    return this.battleTransformer.toBattleResponse(savedBattle);
+  }
+
+  async processAttack(battleId: string, userId: Types.ObjectId): Promise<Battle> {
+    const battle = await this.validateBattle(battleId, userId);
+    
+    if (battle.status !== 'ONGOING') {
+      throw new BadRequestException('La batalla ya ha terminado');
+    }
+
+    if (!battle.isPlayerTurn) {
+      throw new BadRequestException('No es tu turno');
+    }
+
+    // Player attacks
+    const damage = battle.player.atk;
+    battle.enemy.hp = Math.max(0, battle.enemy.hp - damage);
+    battle.battleLog.push(`¡Jugador causa ${damage} de daño!`);
+
+    // Check if enemy is defeated
+    if (battle.enemy.hp <= 0) {
+      battle.status = 'PLAYER_WIN';
+      battle.battleLog.push('¡Victoria! Has derrotado al enemigo.');
+      return battle.save();
+    }
+
+    // Enemy turn
+    battle.isPlayerTurn = false;
+    const enemyDamage = battle.enemy.atk;
+    battle.player.hp = Math.max(0, battle.player.hp - enemyDamage);
+    battle.battleLog.push(`${battle.enemy.name} causa ${enemyDamage} de daño!`);
+
+    // Check if player is defeated
+    if (battle.player.hp <= 0) {
+      battle.status = 'ENEMY_WIN';
+      battle.battleLog.push('Has sido derrotado...');
+    } else {
+      battle.isPlayerTurn = true;
+    }
+
     return battle.save();
   }
 
-  async processBattleTurn(battleId: string): Promise<Battle> {
-    const battle = await this.battleModel.findById(battleId).exec();
-    if (!battle) {
-      throw new NotFoundException(`Battle with ID ${battleId} not found`);
+  async useItem(battleId: string, userId: Types.ObjectId, useItemDto: UseItemDto): Promise<Battle> {
+    const battle = await this.validateBattle(battleId, userId);
+    
+    if (battle.status !== 'ONGOING') {
+      throw new BadRequestException('La batalla ya ha terminado');
     }
 
-    const enemy = await this.enemyModel.findById(battle.enemyId).exec();
-    if (!enemy) {
-      throw new NotFoundException(`Enemy not found for battle ${battleId}`);
-    }
+    const { itemType } = useItemDto;
+    
+    if (itemType === ItemType.HEALTH_POTION) {
+      if (battle.items.healthPotions <= 0) {
+        throw new BadRequestException('No tienes pociones de vida disponibles');
+      }
+      
+      const healAmount = 25;
+      battle.items.healthPotions--;
+      battle.player.hp = Math.min(battle.player.maxHp, battle.player.hp + healAmount);
+      battle.battleLog.push(`Usaste una poción de vida y recuperaste ${healAmount} HP`);
+    
+    } else if (itemType === ItemType.POISON_POTION) {
+      if (battle.items.poisonPotions <= 0) {
+        throw new BadRequestException('No tienes pociones de veneno disponibles');
+      }
+      
+      const poisonDamage = 15;
+      battle.items.poisonPotions--;
+      battle.enemy.hp = Math.max(0, battle.enemy.hp - poisonDamage);
+      battle.battleLog.push(`Usaste una poción de veneno y causaste ${poisonDamage} de daño`);
 
-    // Player attacks first
-    const playerDamage = Math.max(20 - Math.floor(enemy.atk/2), 1);
-    battle.enemyCurrentHP -= playerDamage;
-    battle.battleLog.push(`¡Jugador causa ${playerDamage} de daño!`);
-
-    // Enemy attacks if still alive
-    if (battle.enemyCurrentHP > 0) {
-      const enemyDamage = Math.max(enemy.atk - 5, 1);
-      battle.playerCurrentHP -= enemyDamage;
-      const habilidad = enemy.habilidades[Math.floor(Math.random() * enemy.habilidades.length)];
-      battle.battleLog.push(`${enemy.nombre} usa ${habilidad} y causa ${enemyDamage} de daño!`);
-    }
-
-    // Check battle status
-    if (battle.enemyCurrentHP <= 0) {
-      battle.isCompleted = true;
-      battle.playerWon = true;
-      battle.battleLog.push('¡Victoria! Recompensas obtenidas: ' + enemy.recompensas.join(', '));
-    } else if (battle.playerCurrentHP <= 0) {
-      battle.isCompleted = true;
-      battle.playerWon = false;
-      battle.battleLog.push('Derrota... ¡Mejor suerte la próxima vez!');
+      if (battle.enemy.hp <= 0) {
+        battle.status = 'PLAYER_WIN';
+        battle.battleLog.push('¡Victoria! Has derrotado al enemigo.');
+      }
     }
 
     return battle.save();
   }
 
-  async getBattleById(battleId: string): Promise<Battle> {
+  async resetBattle(battleId: string, userId: Types.ObjectId): Promise<Battle> {
+    const battle = await this.validateBattle(battleId, userId);
+    
+    battle.player.hp = battle.player.maxHp;
+    battle.enemy.hp = battle.enemy.maxHp;
+    battle.isPlayerTurn = true;
+    battle.status = 'ONGOING';
+    battle.battleLog = ['¡La batalla ha sido reiniciada!'];
+
+    return battle.save();
+  }
+
+  async getBattleById(battleId: string, userId: Types.ObjectId): Promise<Battle> {
+    return this.validateBattle(battleId, userId);
+  }
+
+  private async validateBattle(battleId: string, userId: Types.ObjectId): Promise<Battle> {
     const battle = await this.battleModel.findById(battleId).exec();
+    
     if (!battle) {
-      throw new NotFoundException(`Battle with ID ${battleId} not found`);
+      throw new NotFoundException('Batalla no encontrada');
     }
+
+    if (!battle.userId.equals(userId)) {
+      throw new BadRequestException('No tienes permiso para acceder a esta batalla');
+    }
+
     return battle;
   }
 
   async getUserBattles(userId: Types.ObjectId): Promise<Battle[]> {
     return this.battleModel.find({ userId }).sort({ createdAt: -1 }).exec();
+  }
+
+  getEnemyByMonth(month: number): any {
+    const normalizedMonth = month % this.monthlyEnemies.length;
+    const enemy = this.monthlyEnemies[normalizedMonth];
+    if (!enemy) {
+      throw new NotFoundException(`No se encontró el enemigo para el mes ${month}`);
+    }
+    return enemy;
   }
 }
