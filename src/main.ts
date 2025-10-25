@@ -1,5 +1,9 @@
-import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
+import {
+  ValidationPipe,
+  Logger,
+  ClassSerializerInterceptor,
+} from '@nestjs/common';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -15,7 +19,6 @@ async function bootstrap() {
       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
       credentials: true,
     });
-    
 
     logger.log('Configuring validation pipe...');
     app.useGlobalPipes(
@@ -24,6 +27,11 @@ async function bootstrap() {
         transform: true,
         forbidNonWhitelisted: true,
       }),
+    );
+
+    //Para que las respuesta de la BD vengan limpias
+    app.useGlobalInterceptors(
+      new ClassSerializerInterceptor(app.get(Reflector)),
     );
 
     const port = process.env.PORT ?? 3000;

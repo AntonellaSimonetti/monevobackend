@@ -7,6 +7,8 @@ export type InternalTransactionDocument = BaseDocument & InternalTransaction;
 @Schema({
   timestamps: true,
   collection: 'internaltransactions',
+  toObject: { virtuals: true },
+  toJSON: { virtuals: true },
 })
 export class InternalTransaction {
   static name = 'InternalTransactions';

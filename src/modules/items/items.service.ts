@@ -5,6 +5,7 @@ import { Item } from './schema/item.schema';
 import { IItem } from './interfaces/IItem.interface';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
+import { ItemResponseDto } from './dto/item-response.dto';
 
 @Injectable()
 export class ItemsService {
@@ -15,18 +16,19 @@ export class ItemsService {
   async create(createItemDto: CreateItemDto): Promise<IItem> {
     const item = new this.itemModel({ ...createItemDto });
     const savedItem = await item.save();
-    return savedItem;
+    return savedItem.toObject();
   }
 
   async findById(id: string): Promise<IItem> {
     const item = await this.itemModel.findOne({ _id: id });
     if (!item) throw new NotFoundException('Item not found');
 
-    return item;
+    return item.toObject();
   }
 
   async findAll(): Promise<IItem[]> {
-    return this.itemModel.find().exec();
+    const items = await this.itemModel.find().exec();
+    return items.map((i) => i.toObject());
   }
 
   async update(id: string, updateItemDto: UpdateItemDto): Promise<IItem> {
@@ -36,7 +38,7 @@ export class ItemsService {
     if (!updatedItem) {
       throw new NotFoundException('Item not found');
     }
-    return updatedItem;
+    return updatedItem.toObject();
   }
 
   async delete(id: string): Promise<IItem> {
@@ -46,6 +48,6 @@ export class ItemsService {
     if (!deletedItem) {
       throw new NotFoundException('Item not found');
     }
-    return deletedItem;
+    return deletedItem.toObject();
   }
 }

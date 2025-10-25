@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Put,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { ExpensesService } from './expenses.service';
@@ -20,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 import { TransactionResponseDto } from './dto/transaction-response.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Response } from 'express';
 
 @ApiTags('expenses')
 @Controller('expenses')
@@ -50,6 +52,22 @@ export class ExpensesController {
   async findAllById(@Param('id') id: string) {
     const transactions = await this.expensesService.findAllById(id);
     return transactions.map((t) => new TransactionResponseDto(t));
+  }
+
+  @Get('export/:id')
+  async exportToExcel(
+    @Param('id') id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const buffer = await this.expensesService.exportToExcel(id);
+    res
+      .status(HttpStatus.OK)
+      .header(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      )
+      .header('Content-Disposition', 'attachment; filename="transactions.xlsx"')
+      .send(buffer);
   }
 
   @Put(':id')

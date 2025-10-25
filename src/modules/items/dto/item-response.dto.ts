@@ -6,7 +6,7 @@ import { IItem } from '../interfaces/IItem.interface';
 @Exclude()
 export class ItemResponseDto {
   @Expose()
-  @Transform(({ obj }) => obj._id.toString())
+  @Transform(({ obj }) => (obj?._id ? obj._id.toString() : undefined))
   @ApiProperty()
   id: string;
 

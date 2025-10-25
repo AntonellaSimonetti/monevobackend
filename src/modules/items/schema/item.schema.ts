@@ -18,6 +18,8 @@ export enum ItemCategory {
 @Schema({
   timestamps: true,
   collection: 'items',
+  toObject: { virtuals: true },
+  toJSON: { virtuals: true },
 })
 export class Item {
   static name = 'Item';

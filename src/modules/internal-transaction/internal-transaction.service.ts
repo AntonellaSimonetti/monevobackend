@@ -21,13 +21,15 @@ export class InternalTransactionService {
   ): Promise<IInternalTransaction> {
     const transaction = new this.interTranModel({ ...createInterTranDto });
     const savedTransaction = await transaction.save();
-    return savedTransaction;
+    return savedTransaction.toObject();
   }
 
   //async findOne() {}
 
   async findAll(idUser: string): Promise<IInternalTransaction[]> {
-    return this.interTranModel.find({ userId: idUser }).exec();
+    return (await this.interTranModel.find({ userId: idUser }).exec()).map(
+      (it) => it.toObject(),
+    );
   }
 
   //async update() {}

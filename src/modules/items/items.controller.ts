@@ -56,6 +56,9 @@ export class ItemsController {
   async findAll(): Promise<ItemResponseDto[]> {
     const items = await this.itemsService.findAll();
     return items.map((item) => new ItemResponseDto(item));
+    //   return plainToInstance(ItemResponseDto, items, {
+    //     excludeExtraneousValues: true,
+    //   });
   }
 
   @Get(':id')
