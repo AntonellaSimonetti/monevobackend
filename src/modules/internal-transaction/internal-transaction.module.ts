@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
 import { InternalTransactionService } from './internal-transaction.service';
 import { InternalTransactionController } from './internal-transaction.controller';
-import { InternalTransaction, InternalTransactionSchema } from './schema/internal-transaction.schema';
+import { MongooseModule } from '@nestjs/mongoose';
+import {
+  InternalTransaction,
+  InternalTransactionSchema,
+} from './schema/internalTransaction.schema';
 
 @Module({
   imports: [
@@ -12,5 +15,6 @@ import { InternalTransaction, InternalTransactionSchema } from './schema/interna
   ],
   controllers: [InternalTransactionController],
   providers: [InternalTransactionService],
+  exports: [InternalTransactionService],
 })
 export class InternalTransactionModule {}

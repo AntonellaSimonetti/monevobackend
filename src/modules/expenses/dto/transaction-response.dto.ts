@@ -4,7 +4,7 @@ import {
   TransactionCategory,
   TransactionType,
 } from 'src/modules/transactions/schemas/transaction.schema';
-import { ITransaction } from './transaction.interface';
+import { ITransaction } from '../interfaces/transaction.interface';
 
 @Exclude()
 export class TransactionResponseDto {
@@ -14,7 +14,9 @@ export class TransactionResponseDto {
   id: string;
 
   @Expose()
-  @Transform(({ obj }) => obj.userId.toString())
+  @Transform(
+    ({ obj }) => obj.userId?._id?.toString?.() ?? obj.userId?.toString(),
+  )
   userId: string;
 
   @Expose()
@@ -22,24 +24,35 @@ export class TransactionResponseDto {
   amount: number;
 
   @Expose()
-  @ApiProperty({ example: TransactionType.INCOME, enum: TransactionType })
+  @ApiProperty({ example: TransactionType.EXPENSE, enum: TransactionType })
   type: TransactionType;
 
   @Expose()
   @ApiProperty({
-    example: TransactionCategory.SALARY,
+    example: TransactionCategory.FOOD,
     enum: TransactionCategory,
   })
   category: TransactionCategory;
 
+  @Expose()
   @ApiProperty({ example: 'income from working overtime' })
   description?: string;
 
-  @ApiProperty({ example: '2025-10-16 16:00:00' })
-  date: Date;
+  @Expose()
+  @ApiProperty()
+  createdAt: Date;
 
+  @Expose()
+  @ApiProperty()
+  updatedAt: Date;
+
+  @Expose()
   @ApiProperty({ example: 20 })
   pointsEarned: number;
+
+  @Expose()
+  @ApiProperty()
+  tags?: string[];
 
   constructor(partial: Partial<ITransaction>) {
     Object.assign(this, partial);
