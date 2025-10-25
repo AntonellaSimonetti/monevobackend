@@ -16,9 +16,8 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { InternalTransactionService } from './internal-transaction.service';
-import { createInternalTransaction } from './dto/create-internal-Transaction.dto';
+import { CreateInternalTransactionDto } from './dto/create-internal-Transaction.dto';
 import { InternalTransactionResponseDto } from './dto/internal-Transaction-response.dto';
-import { IInternalTransaction } from './interfaces/internalTransaction.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @ApiTags('internal transaction')
@@ -38,7 +37,7 @@ export class InternalTransactionController {
     type: InternalTransactionResponseDto,
   })
   async create(
-    @Body() createInterTran: createInternalTransaction,
+    @Body() createInterTran: CreateInternalTransactionDto,
   ): Promise<InternalTransactionResponseDto> {
     console.log('Asi llego el body');
     console.log(createInterTran);

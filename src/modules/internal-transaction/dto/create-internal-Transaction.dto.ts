@@ -1,7 +1,7 @@
 import { IsString, IsNumber, IsNotEmpty } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class createInternalTransaction {
+export class CreateInternalTransactionDto {
   @ApiProperty({
     example: '1315315315',
     description: '',
