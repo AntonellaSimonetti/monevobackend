@@ -30,9 +30,9 @@ async function bootstrap() {
     );
 
     //Para que las respuesta de la BD vengan limpias
-    app.useGlobalInterceptors(
+/*     app.useGlobalInterceptors(
       new ClassSerializerInterceptor(app.get(Reflector)),
-    );
+    ); */
 
     const port = process.env.PORT ?? 3000;
     logger.log(`Starting server on port ${port}...`);
