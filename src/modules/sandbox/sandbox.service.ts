@@ -12,13 +12,47 @@ import { UseItemResponseDto } from './dto/response/use-item.response.dto';
 
 @Injectable()
 export class SandboxService {
+  private readonly monthlyEnemies = [
+    {
+      nombre: "Zombie Corrupto",
+      nivel: 15,
+      maxHP: 150,
+      atk: 25,
+      habilidades: ["Mordisco Tóxico", "Rugido Aterrador"],
+      recompensas: ["100 monedas", "50 XP", "Poción de Vida"],
+      mes: 0
+    },
+    {
+      nombre: "Dragón de Fuego",
+      nivel: 18,
+      maxHP: 220,
+      atk: 32,
+      habilidades: ["Aliento Ígneo", "Garra Flamígera"],
+      recompensas: ["120 monedas", "70 XP", "Fragmento Escama"],
+      mes: 1
+    },
+    {
+      nombre: "Bruja de las Sombras",
+      nivel: 20,
+      maxHP: 240,
+      atk: 34,
+      habilidades: ["Maldición", "Brebaje Oscuro"],
+      recompensas: ["140 monedas", "90 XP", "Ampolla de Sombras"],
+      mes: 2
+    }
+  ];
+
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
     private readonly battleTransformer: BattleTransformer
   ) {}
 
-  async startBattle(userId: Types.ObjectId, startBattleDto: StartBattleDto): Promise<BattleResponseDto> {
-    const { monthlyEnemy } = startBattleDto;
+  getCurrentMonthEnemy() {
+    const currentMonth = new Date().getMonth();
+    return this.monthlyEnemies[currentMonth % this.monthlyEnemies.length];
+  }
+
+  async startBattle(userId: Types.ObjectId): Promise<BattleResponseDto> {
     const date = new Date();
     
     // Validar que sea el último día del mes
@@ -26,6 +60,10 @@ export class SandboxService {
     if (date.getDate() !== lastDayOfMonth) {
       throw new BadRequestException('Las batallas solo están disponibles el último día del mes');
     }
+
+    // Obtener el enemigo del mes actual
+    const currentMonth = date.getMonth();
+    const enemy = this.getEnemyByMonth(currentMonth);
 
     const battle = new this.battleModel({
       userId,
@@ -35,13 +73,13 @@ export class SandboxService {
         atk: 30,
       },
       enemy: {
-        hp: monthlyEnemy.hp,
-        maxHp: monthlyEnemy.hp,
-        atk: monthlyEnemy.atk,
-        name: monthlyEnemy.name,
-        level: monthlyEnemy.level,
-        abilities: monthlyEnemy.abilities,
-        rewards: monthlyEnemy.rewards,
+        hp: enemy.maxHP,
+        maxHp: enemy.maxHP,
+        atk: enemy.atk,
+        name: enemy.nombre,
+        level: enemy.nivel,
+        abilities: enemy.habilidades,
+        rewards: enemy.recompensas,
       },
       items: {
         healthPotions: 3,
@@ -168,5 +206,14 @@ export class SandboxService {
 
   async getUserBattles(userId: Types.ObjectId): Promise<Battle[]> {
     return this.battleModel.find({ userId }).sort({ createdAt: -1 }).exec();
+  }
+
+  getEnemyByMonth(month: number): any {
+    const normalizedMonth = month % this.monthlyEnemies.length;
+    const enemy = this.monthlyEnemies[normalizedMonth];
+    if (!enemy) {
+      throw new NotFoundException(`No se encontró el enemigo para el mes ${month}`);
+    }
+    return enemy;
   }
 }

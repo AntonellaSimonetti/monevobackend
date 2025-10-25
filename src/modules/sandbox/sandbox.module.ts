@@ -9,7 +9,6 @@ import { UsersModule } from '../users/users.module';
 @Module({
   imports: [
     MongooseModule.forFeature([
-      { name: Enemy.name, schema: EnemySchema },
       { name: Battle.name, schema: BattleSchema },
     ]),
   ],

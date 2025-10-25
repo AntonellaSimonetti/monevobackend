@@ -14,9 +14,8 @@ export class SandboxController {
   @Post('start')
   async startBattle(
     @GetUser() userId: Types.ObjectId,
-    @Body() startBattleDto: StartBattleDto,
   ) {
-    return this.sandboxService.startBattle(userId, startBattleDto);
+    return this.sandboxService.startBattle(userId);
   }
 
   @Post(':battleId/attack')
@@ -42,6 +41,12 @@ export class SandboxController {
     @GetUser() userId: Types.ObjectId,
   ) {
     return this.sandboxService.resetBattle(battleId, userId);
+  }
+
+  @Get('monthly-enemy/current')
+  async getCurrentMonthEnemy() {
+    const currentMonth = new Date().getMonth();
+    return this.sandboxService.getEnemyByMonth(currentMonth);
   }
 
   @Get(':battleId')
