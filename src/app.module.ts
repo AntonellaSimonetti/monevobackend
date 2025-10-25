@@ -12,6 +12,7 @@ import { ExpensesModule } from './modules/expenses/expenses.module';
 import { ChallengesModule } from './modules/challenges/challenges.module';
 import { InternalTransactionModule } from './modules/internal-transaction/internal-transaction.module';
 import { ItemsModule } from './modules/items/items.module';
+import { SandboxModule } from './modules/sandbox/sandbox.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -43,6 +44,7 @@ import databaseConfig from './config/database.config';
     ChallengesModule,
     InternalTransactionModule,
     ItemsModule,
+    SandboxModule,
   ],
   controllers: [AppController],
   providers: [AppService],

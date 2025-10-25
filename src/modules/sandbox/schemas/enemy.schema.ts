@@ -7,10 +7,10 @@ export type EnemyDocument = Enemy & Document;
 @Schema({ timestamps: true })
 export class Enemy extends BaseDocument {
   @Prop({ required: true })
-  nombre: string;
+  name: string;
 
   @Prop({ required: true })
-  nivel: number;
+  level: number;
 
   @Prop({ required: true })
   maxHP: number;
@@ -19,13 +19,16 @@ export class Enemy extends BaseDocument {
   atk: number;
 
   @Prop({ type: [String], required: true })
-  habilidades: string[];
+  abilities: string[];
 
   @Prop({ type: [String], required: true })
-  recompensas: string[];
+  rewards: string[];
 
   @Prop({ required: true })
-  mes: number; // Mes en el que aparece (0-11)
+  month: number; // Month when the enemy appears (0-11)
+
+  @Prop({ default: true })
+  isActive: boolean;
 }
 
 export const EnemySchema = SchemaFactory.createForClass(Enemy);

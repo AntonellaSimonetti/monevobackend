@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Enemy, EnemyDocument } from './schemas/enemy.schema';
@@ -11,45 +11,106 @@ import { AttackResponseDto } from './dto/response/attack.response.dto';
 import { UseItemResponseDto } from './dto/response/use-item.response.dto';
 
 @Injectable()
-export class SandboxService {
-  private readonly monthlyEnemies = [
+export class SandboxService implements OnModuleInit {
+  private readonly defaultEnemies = [
     {
-      nombre: "Zombie Corrupto",
-      nivel: 15,
+      name: "Zombie Corrupto",
+      level: 15,
       maxHP: 150,
       atk: 25,
-      habilidades: ["Mordisco Tóxico", "Rugido Aterrador"],
-      recompensas: ["100 monedas", "50 XP", "Poción de Vida"],
-      mes: 0
+      abilities: ["Mordisco Tóxico", "Rugido Aterrador"],
+      rewards: ["100 monedas", "50 XP", "Poción de Vida"],
+      month: 0,
+      isActive: true
     },
     {
-      nombre: "Dragón de Fuego",
-      nivel: 18,
+      name: "Dragón de Fuego",
+      level: 18,
       maxHP: 220,
       atk: 32,
-      habilidades: ["Aliento Ígneo", "Garra Flamígera"],
-      recompensas: ["120 monedas", "70 XP", "Fragmento Escama"],
-      mes: 1
+      abilities: ["Aliento Ígneo", "Garra Flamígera"],
+      rewards: ["120 monedas", "70 XP", "Fragmento Escama"],
+      month: 1,
+      isActive: true
     },
     {
-      nombre: "Bruja de las Sombras",
-      nivel: 20,
+      name: "Bruja de las Sombras",
+      level: 20,
       maxHP: 240,
       atk: 34,
-      habilidades: ["Maldición", "Brebaje Oscuro"],
-      recompensas: ["140 monedas", "90 XP", "Ampolla de Sombras"],
-      mes: 2
+      abilities: ["Maldición", "Brebaje Oscuro"],
+      rewards: ["140 monedas", "90 XP", "Ampolla de Sombras"],
+      month: 2,
+      isActive: true
     }
   ];
 
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
+    @InjectModel(Enemy.name) private enemyModel: Model<EnemyDocument>,
     private readonly battleTransformer: BattleTransformer
   ) {}
 
-  getCurrentMonthEnemy() {
+  async onModuleInit() {
+    try {
+      const count = await this.enemyModel.countDocuments();
+      if (count === 0) {
+        console.log('Iniciando carga de enemigos por defecto...');
+        await this.loadDefaultEnemies();
+      } else {
+        console.log('Los enemigos ya existen en la base de datos');
+      }
+    } catch (error) {
+      console.error('Error al verificar los enemigos:', error);
+    }
+  }
+
+  private async loadDefaultEnemies() {
+    try {
+      const result = await this.enemyModel.insertMany(this.defaultEnemies);
+      console.log(`${result.length} enemigos cargados exitosamente`);
+      return result;
+    } catch (error) {
+      console.error('Error al cargar los enemigos por defecto:', error);
+      throw error;
+    }
+  }
+
+  async getCurrentMonthEnemy() {
     const currentMonth = new Date().getMonth();
-    return this.monthlyEnemies[currentMonth % this.monthlyEnemies.length];
+    const enemy = await this.enemyModel.findOne({ 
+      month: currentMonth,
+      isActive: true 
+    }).exec();
+    
+    if (!enemy) {
+      throw new NotFoundException(`No se encontró un enemigo activo para el mes ${currentMonth}`);
+    }
+    
+    return enemy;
+  }
+
+  async getAllEnemies() {
+    return this.enemyModel.find().sort({ month: 1 }).exec();
+  }
+
+  async updateEnemy(id: string, updateData: Partial<Enemy>) {
+    const enemy = await this.enemyModel.findByIdAndUpdate(
+      id,
+      { $set: updateData },
+      { new: true }
+    ).exec();
+
+    if (!enemy) {
+      throw new NotFoundException(`Enemigo con ID ${id} no encontrado`);
+    }
+
+    return enemy;
+  }
+
+  async createEnemy(enemyData: Omit<Enemy, '_id'>) {
+    const enemy = new this.enemyModel(enemyData);
+    return enemy.save();
   }
 
   async startBattle(userId: Types.ObjectId): Promise<BattleResponseDto> {
@@ -63,7 +124,7 @@ export class SandboxService {
 
     // Obtener el enemigo del mes actual
     const currentMonth = date.getMonth();
-    const enemy = this.getEnemyByMonth(currentMonth);
+    const enemy = await this.getEnemyByMonth(currentMonth);
 
     const battle = new this.battleModel({
       userId,
@@ -76,10 +137,10 @@ export class SandboxService {
         hp: enemy.maxHP,
         maxHp: enemy.maxHP,
         atk: enemy.atk,
-        name: enemy.nombre,
-        level: enemy.nivel,
-        abilities: enemy.habilidades,
-        rewards: enemy.recompensas,
+        name: enemy.name,
+        level: enemy.level,
+        abilities: enemy.abilities,
+        rewards: enemy.rewards,
       },
       items: {
         healthPotions: 3,
@@ -208,9 +269,13 @@ export class SandboxService {
     return this.battleModel.find({ userId }).sort({ createdAt: -1 }).exec();
   }
 
-  getEnemyByMonth(month: number): any {
-    const normalizedMonth = month % this.monthlyEnemies.length;
-    const enemy = this.monthlyEnemies[normalizedMonth];
+  async getEnemyByMonth(month: number): Promise<Enemy> {
+    const normalizedMonth = month % 12;
+    const enemy = await this.enemyModel.findOne({ 
+      month: normalizedMonth,
+      isActive: true 
+    }).exec();
+    
     if (!enemy) {
       throw new NotFoundException(`No se encontró el enemigo para el mes ${month}`);
     }
