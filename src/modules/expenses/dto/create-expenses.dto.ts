@@ -31,6 +31,11 @@ export class CreateExpensesDto {
   @IsString()
   description?: string;
 
-  @IsNotEmpty()
-  date: Date;
+  @IsOptional()
+  @IsNumber()
+  pointsEarned?: number;
+
+  @IsOptional()
+  @IsString()
+  tags?: string[];
 }

@@ -7,21 +7,26 @@ import {
   Param,
   Post,
   Put,
+  Res,
+  UseGuards,
 } from '@nestjs/common';
 import { ExpensesService } from './expenses.service';
 import { CreateExpensesDto } from './dto/create-expenses.dto';
-import { ITransaction } from './interfaces/transaction.interface';
 import { UpdateExpenses } from './dto/update-expenses.dto';
 import {
   ApiTags,
   ApiOperation,
   ApiResponse,
-  ApiParam,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import { TransactionResponseDto } from './interfaces/transaction-response.dto';
+import { TransactionResponseDto } from './dto/transaction-response.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Response } from 'express';
+
 @ApiTags('expenses')
 @Controller('expenses')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class ExpensesController {
   constructor(private readonly expensesService: ExpensesService) {}
 
@@ -44,9 +49,35 @@ export class ExpensesController {
     description: 'Return all transactions.',
     type: TransactionResponseDto,
   })
-  async findById(@Param('id') userId: string) {
-    const transactions = await this.expensesService.findById(userId);
+  async findAllById(
+    @Param('id') id: string,
+  ): Promise<TransactionResponseDto[]> {
+    const transactions = await this.expensesService.findAllById(id);
     return transactions.map((t) => new TransactionResponseDto(t));
+  }
+
+  @Get('export/:id')
+  async exportToExcel(
+    @Param('id') id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const buffer = await this.expensesService.exportToExcel(id);
+    const now = new Date();
+    const formattedDate = now
+      .toISOString()
+      .replace('T', '_')
+      .replace(/[:.]/g, '-')
+      .slice(0, 19);
+
+    const fileName = `transactions-${formattedDate}.xlsx`;
+    res
+      .status(HttpStatus.OK)
+      .header(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      )
+      .header('Content-Disposition', `attachment; filename="${fileName}"`)
+      .send(buffer);
   }
 
   @Put(':id')

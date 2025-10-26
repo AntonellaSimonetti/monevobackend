@@ -5,7 +5,6 @@ import { BaseDocument } from '../../../common/schemas/base.schema';
 export type TransactionDocument = BaseDocument & Transaction;
 
 export enum TransactionType {
-  INCOME = 'income',
   EXPENSE = 'expense',
 }
 
@@ -22,11 +21,11 @@ export enum TransactionCategory {
   OTHER_EXPENSE = 'other_expense',
 
   // Ingresos
-  SALARY = 'salary',
-  FREELANCE = 'freelance',
-  INVESTMENT = 'investment',
-  GIFT = 'gift',
-  OTHER_INCOME = 'other_income',
+  // SALARY = 'salary',
+  // FREELANCE = 'freelance',
+  // INVESTMENT = 'investment',
+  // GIFT = 'gift',
+  // OTHER_INCOME = 'other_income',
 }
 
 @Schema({
@@ -54,9 +53,6 @@ export class Transaction {
 
   @Prop()
   description: string;
-
-  @Prop({ required: true })
-  date: Date;
 
   @Prop({ default: 0 })
   pointsEarned: number;

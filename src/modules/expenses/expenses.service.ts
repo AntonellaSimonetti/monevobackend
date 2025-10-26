@@ -5,6 +5,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { ITransaction } from './interfaces/transaction.interface';
 import { CreateExpensesDto } from './dto/create-expenses.dto';
 import { UpdateExpenses } from './dto/update-expenses.dto';
+import * as ExcelJs from 'exceljs';
 
 @Injectable()
 export class ExpensesService {
@@ -17,14 +18,47 @@ export class ExpensesService {
       ...createExpensesDto,
     });
     const savedTransaction = await transaction.save();
-    return savedTransaction;
+    return savedTransaction.toObject();
   }
 
-  async findById(id: string): Promise<ITransaction[]> {
+  //Recibe el id del usuario para ver todas sus transacciones
+  async findAllById(id: string): Promise<ITransaction[]> {
     const transactions = await this.transactionModel
       .find({ userId: id })
       .exec();
-    return transactions;
+    return transactions.map((t) => t.toObject());
+  }
+
+  async exportToExcel(idUSer: string) {
+    const transactions = await this.findAllById(idUSer);
+    //const ExcelJs = await import('exceljs');
+    const workBook = new ExcelJs.Workbook();
+    const workSheet = workBook.addWorksheet('Transactions');
+
+    workSheet.addRow([
+      'IdUser',
+      'Amount',
+      'Type',
+      'category',
+      'description',
+      'pointsEarned',
+      'tags',
+    ]);
+
+    transactions.forEach((tx) => {
+      workSheet.addRow([
+        tx.userId._id.toString(),
+        tx.amount,
+        tx.type,
+        tx.category,
+        tx.description,
+        tx.pointsEarned,
+        tx.tags,
+      ]);
+    });
+
+    const buffer = await workBook.xlsx.writeBuffer();
+    return buffer;
   }
 
   async update(
@@ -37,7 +71,7 @@ export class ExpensesService {
     if (!transaction) {
       throw new NotFoundException('Transaction not found');
     }
-    return transaction;
+    return transaction.toObject();
   }
 
   async delete(id: string): Promise<ITransaction> {
@@ -45,6 +79,6 @@ export class ExpensesService {
     if (!deleted) {
       throw new NotFoundException('Transaction not found');
     }
-    return deleted;
+    return deleted.toObject();
   }
 }

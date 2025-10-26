@@ -26,7 +26,7 @@ import { UpdateItemDto } from './dto/update-item.dto';
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class ItemsController {
-  constructor(private readonly itemsService: ItemsService) { }
+  constructor(private readonly itemsService: ItemsService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new item' })

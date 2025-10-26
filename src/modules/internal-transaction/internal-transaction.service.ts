@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { InternalTransaction } from './schema/internal-transaction.schema';
-import { IInternalTransaction } from './interfaces/internal-transaction.interface';
-import { CreateInternalTransactionDto } from './dto/create-internal-transaction.dto';
+import { InternalTransaction } from './schema/internalTransaction.schema';
+import { IInternalTransaction } from './interfaces/internalTransaction.interface';
+import { CreateInternalTransactionDto } from './dto/create-internal-Transaction.dto';
 
 @Injectable()
 export class InternalTransactionService {
@@ -21,13 +21,15 @@ export class InternalTransactionService {
   ): Promise<IInternalTransaction> {
     const transaction = new this.interTranModel({ ...createInterTranDto });
     const savedTransaction = await transaction.save();
-    return savedTransaction;
+    return savedTransaction.toObject();
   }
 
   //async findOne() {}
 
-  async findAll(): Promise<IInternalTransaction[]> {
-    return this.interTranModel.find().exec();
+  async findAll(idUser: string): Promise<IInternalTransaction[]> {
+    return (await this.interTranModel.find({ userId: idUser }).exec()).map(
+      (it) => it.toObject(),
+    );
   }
 
   //async update() {}
