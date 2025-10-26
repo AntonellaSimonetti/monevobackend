@@ -11,16 +11,13 @@ interface Reward {
   item: string;
 }
 
-@Schema({ timestamps: true })
+@Schema({ timestamps: true, collection: 'challenges' })
 export class Challenge {
   @Prop({ required: true })
   name: string;
 
   @Prop({ required: true })
   description: string;
-
-  @Prop({ required: true, default: 0 })
-  count: number;
 
   @Prop({ required: true })
   target: number;
@@ -34,13 +31,6 @@ export class Challenge {
     _id: false
   })
   reward: Reward;
-
-  @Prop({ 
-    type: String, 
-    enum: ChallengeStatus,
-    default: ChallengeStatus.ACTIVE 
-  })
-  status: ChallengeStatus;
 }
 
 export type ChallengeDocument = Challenge & Document;

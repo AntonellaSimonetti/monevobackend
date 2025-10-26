@@ -3,6 +3,8 @@ import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { Challenge } from './schemas/challenge.schema';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { GetUser } from '../auth/decorators/get-user.decorator';
+import { ChallengeResponseDto } from './dto/challenge-response.dto';
 
 @Controller('challenges')
 @UseGuards(JwtAuthGuard)
@@ -15,8 +17,8 @@ export class ChallengesController {
   }
 
   @Get()
-  findAll(): Promise<Challenge[]> {
-    return this.challengesService.findAll();
+  async findAll(@GetUser() user: any): Promise<any[]> {
+    return this.challengesService.getUserChallenges(user.sub);
   }
 
   @Get(':id')
@@ -29,11 +31,14 @@ export class ChallengesController {
   }
 
   @Put(':id/count')
-  async incrementCount(@Param('id') id: string): Promise<Challenge> {
-    const updatedChallenge = await this.challengesService.incrementCount(id);
-    if (!updatedChallenge) {
+  async incrementCount(
+    @Param('id') id: string,
+    @GetUser() user: any
+  ): Promise<any> {
+    const result = await this.challengesService.incrementUserProgress(id, user.sub);
+    if (!result) {
       throw new NotFoundException('Desafío no encontrado o ya completado');
     }
-    return updatedChallenge;
+    return result;
   }
 }

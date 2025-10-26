@@ -24,3 +24,6 @@ export class CreateChallengeDto {
   @Type(() => RewardDto)
   reward: RewardDto;
 }
+
+// Aseguramos que al crear un desafío solo se usen estos campos
+export type CreateChallengeDtoKeys = keyof CreateChallengeDto;
