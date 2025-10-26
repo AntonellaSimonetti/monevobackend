@@ -12,4 +12,4 @@ import { MongooseModule } from '@nestjs/mongoose';
   providers: [ItemsService],
   exports: [ItemsService],
 })
-export class ItemsModule {}
+export class ItemsModule { }
