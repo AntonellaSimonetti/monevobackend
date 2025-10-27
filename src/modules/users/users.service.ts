@@ -64,11 +64,18 @@ export class UsersService {
   }
 
   async findOne(id: string): Promise<IUser> {
-    const user = await this.userModel.findOne({ _id: id });
-    if (!user) {
-      throw new NotFoundException('User not found');
+    try {
+      const user = await this.userModel.findOne({ _id: id });
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+      return user;
+    } catch (error) {
+      if (error.name === 'CastError') {
+        throw new NotFoundException('User not found - Invalid ID format');
+      }
+      throw error;
     }
-    return user;
   }
 
   async findByEmail(email: string): Promise<IUser | null> {
@@ -111,22 +118,53 @@ export class UsersService {
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<IUser> {
-    const user = await this.userModel
-      .findOneAndUpdate({ _id: id, isDeleted: false }, updateUserDto, {
-        new: true,
-      })
-      .exec();
+    const logger = new Logger('UsersService:update');
+    const filter = { _id: id, isDeleted: false };
+    logger.log(`update() called with id=${id}`);
+    logger.debug(`updateUserDto: ${JSON.stringify(updateUserDto)}`);
+    logger.debug(`filter: ${JSON.stringify(filter)}`);
 
+    try {
+      const user = await this.userModel
+        .findOneAndUpdate(filter, updateUserDto, {
+          new: true,
+        })
+        .exec();
+
+      logger.log(`findOneAndUpdate returned ${user ? 'a user' : 'null'}`);
+
+      if (!user) {
+        logger.warn(`User not found for filter: ${JSON.stringify(filter)}`);
+        throw new NotFoundException('User not found');
+      }
+
+      return user;
+    } catch (err) {
+      logger.error('Error in update()', err?.stack || err);
+      throw err;
+    }
+  }
+
+  async updateCurrentUser(id: string, updateUserDto: UpdateUserDto): Promise<IUser> {
+    const user = await this.userModel.findById(id);
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    return user;
+    Object.assign(user, updateUserDto);
+    return await user.save();
   }
 
   async updateExperience(id: string, experienceGained: number): Promise<IUser> {
+    const logger = new Logger('UsersService:updateExperience');
+    logger.log(`Adding ${experienceGained} experience to user ${id}`);
+
     const user = await this.findOne(id);
+    const previousExp = user.experience;
+    const previousLevel = user.level;
+    
     user.experience += experienceGained;
+    user.lastActivityDate = new Date();
 
     // Verificar si el usuario sube de nivel
     while (user.experience >= user.maxExperience) {
@@ -139,7 +177,13 @@ export class UsersService {
       user.defense += 1;
     }
 
-    return user.save();
+    const savedUser = await user.save();
+    logger.log(`Updated experience from ${previousExp} to ${savedUser.experience}`);
+    if (savedUser.level > previousLevel) {
+      logger.log(`User leveled up from ${previousLevel} to ${savedUser.level}!`);
+    }
+    
+    return savedUser.toObject();
   }
 
   async updateStreak(id: string): Promise<IUser> {
@@ -168,6 +212,22 @@ export class UsersService {
     if (result.modifiedCount === 0) {
       throw new NotFoundException('User not found');
     }
+  }
+
+  async addCoins(id: string, amount: number): Promise<IUser> {
+    const logger = new Logger('UsersService:addCoins');
+    logger.log(`Adding ${amount} coins to user ${id}`);
+
+    const user = await this.findOne(id);
+    const previousCoins = user.coins;
+    
+    user.coins += amount;
+    user.totalCoinsEarned += amount;
+    user.lastActivityDate = new Date();
+    
+    const savedUser = await user.save();
+    logger.log(`Updated coins from ${previousCoins} to ${savedUser.coins}`);
+    return savedUser.toObject();
   }
 
   async addAchievement(id: string, achievement: string): Promise<IUser> {
