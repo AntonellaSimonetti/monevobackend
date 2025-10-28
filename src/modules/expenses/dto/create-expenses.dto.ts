@@ -38,4 +38,7 @@ export class CreateExpensesDto {
   @IsOptional()
   @IsString()
   tags?: string[];
+
+  @IsNotEmpty()
+  date: Date;
 }

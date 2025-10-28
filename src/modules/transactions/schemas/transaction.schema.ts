@@ -59,6 +59,9 @@ export class Transaction {
 
   @Prop({ default: [] })
   tags: string[];
+
+  @Prop({ default: Date.now() })
+  date: Date;
 }
 
 export const TransactionSchema = SchemaFactory.createForClass(Transaction);
