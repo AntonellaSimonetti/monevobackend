@@ -14,8 +14,12 @@ export class ExpensesService {
     private readonly transactionModel: Model<ITransaction>,
   ) {}
   async create(createExpensesDto: CreateExpensesDto): Promise<ITransaction> {
+    const dateLocal = new Date(`${createExpensesDto.date}T00:00:00`);
+    console.log('LLego la fecha del front');
+    console.log(dateLocal);
     const transaction = new this.transactionModel({
       ...createExpensesDto,
+      date: dateLocal,
     });
     const savedTransaction = await transaction.save();
     return savedTransaction.toObject();
