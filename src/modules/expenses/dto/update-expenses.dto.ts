@@ -33,4 +33,7 @@ export class UpdateExpenses {
   @IsOptional()
   @IsString()
   tags?: string[];
+
+  @IsOptional()
+  date: Date;
 }

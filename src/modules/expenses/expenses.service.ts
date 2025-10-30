@@ -14,8 +14,11 @@ export class ExpensesService {
     private readonly transactionModel: Model<ITransaction>,
   ) {}
   async create(createExpensesDto: CreateExpensesDto): Promise<ITransaction> {
+    const dateLocal = new Date(`${createExpensesDto.date}T00:00:00`);
+
     const transaction = new this.transactionModel({
       ...createExpensesDto,
+      date: dateLocal,
     });
     const savedTransaction = await transaction.save();
     return savedTransaction.toObject();
@@ -36,10 +39,9 @@ export class ExpensesService {
     const workSheet = workBook.addWorksheet('Transactions');
 
     workSheet.addRow([
-      'IdUser',
-      'Amount',
-      'Type',
       'category',
+      'Type',
+      'Amount',
       'description',
       'pointsEarned',
       'tags',
@@ -47,10 +49,9 @@ export class ExpensesService {
 
     transactions.forEach((tx) => {
       workSheet.addRow([
-        tx.userId._id.toString(),
-        tx.amount,
-        tx.type,
         tx.category,
+        tx.type,
+        tx.amount,
         tx.description,
         tx.pointsEarned,
         tx.tags,

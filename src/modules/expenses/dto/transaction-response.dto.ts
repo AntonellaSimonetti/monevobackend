@@ -14,8 +14,8 @@ export class TransactionResponseDto {
   id: string;
 
   @Expose()
-  @Transform(
-    ({ obj }) => obj.userId?._id?.toString?.() ?? obj.userId?.toString(),
+  @Transform(({ obj }) =>
+    obj.userId?._id?.toString?.() ? obj.userId._id.toString() : undefined,
   )
   userId: string;
 
@@ -37,6 +37,10 @@ export class TransactionResponseDto {
   @Expose()
   @ApiProperty({ example: 'income from working overtime' })
   description?: string;
+
+  @Expose()
+  @ApiProperty({ example: '2025-10-28' })
+  date: Date;
 
   @Expose()
   @ApiProperty()
