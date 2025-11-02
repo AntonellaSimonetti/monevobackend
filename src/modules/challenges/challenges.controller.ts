@@ -11,6 +11,11 @@ import { ChallengeResponseDto } from './dto/challenge-response.dto';
 export class ChallengesController {
   constructor(private readonly challengesService: ChallengesService) {}
 
+  @Post('init')
+  async initializeChallenges(@GetUser() user: any): Promise<any[]> {
+    return this.challengesService.initializeUserChallenges(user.sub);
+  }
+
   @Post()
   create(@Body() createChallengeDto: CreateChallengeDto): Promise<Challenge> {
     return this.challengesService.create(createChallengeDto);

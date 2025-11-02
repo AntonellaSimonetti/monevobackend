@@ -24,6 +24,49 @@ interface UserProgressResponse {
 
 @Injectable()
 export class ChallengesService implements OnModuleInit {
+  constructor(
+    @InjectModel(Challenge.name) private challengeModel: Model<ChallengeDocument>,
+    @InjectModel(UserChallenge.name) private userChallengeModel: Model<UserChallengeDocument>,
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
+  ) {}
+
+  async onModuleInit() {
+    try {
+      await this.loadDefaultChallenges();
+    } catch (error) {
+      console.error('Error loading default challenges:', error);
+    }
+  }
+
+  async initializeUserChallenges(userId: string): Promise<UserProgressResponse[]> {
+    // Verificar si el usuario ya tiene desafíos inicializados
+    const existingChallenges = await this.userChallengeModel.find({ userId: new Types.ObjectId(userId) });
+    if (existingChallenges.length > 0) {
+      return existingChallenges.map(challenge => this.formatUserProgress(challenge));
+    }
+
+    // Obtener todos los desafíos globales
+    const globalChallenges = await this.challengeModel.find();
+
+    // Crear copias de los desafíos para el usuario
+    const userChallenges = await Promise.all(
+      globalChallenges.map(async (challenge) => {
+        const userChallenge = new this.userChallengeModel({
+          userId: new Types.ObjectId(userId),
+          challengeId: challenge._id,
+          name: challenge.name,
+          description: challenge.description,
+          target: challenge.target,
+          count: 0,
+          reward: challenge.reward,
+        });
+        return userChallenge.save();
+      })
+    );
+
+    return userChallenges.map(challenge => this.formatUserProgress(challenge));
+  }
+
   private formatUserProgress(userProgress: UserChallengeDocument): UserProgressResponse {
     return {
       challengeId: userProgress.challengeId.toString(),
@@ -132,12 +175,6 @@ export class ChallengesService implements OnModuleInit {
     }
   ];
 
-  constructor(
-    @InjectModel(Challenge.name) private challengeModel: Model<ChallengeDocument>,
-    @InjectModel(UserChallenge.name) private userChallengeModel: Model<UserChallengeDocument>,
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
-  ) {}
-
   async incrementUserProgress(
     challengeId: string,
     userId: string,
@@ -242,16 +279,6 @@ export class ChallengesService implements OnModuleInit {
     } catch (error) {
       console.error('Error incrementing user progress:', error);
       throw error;
-    }
-  }
-
-  async onModuleInit() {
-    try {
-      console.log('Inicializando desafíos...');
-      await this.loadDefaultChallenges();
-      console.log('Inicialización completada');
-    } catch (error) {
-      console.error('Error al inicializar los desafíos:', error);
     }
   }
 
