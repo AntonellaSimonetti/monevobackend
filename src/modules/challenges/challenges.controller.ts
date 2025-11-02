@@ -21,8 +21,8 @@ export class ChallengesController {
   constructor(private readonly challengesService: ChallengesService) {}
 
   @Post('init')
-  async initializeChallenges(@GetUser() user: any): Promise<any[]> {
-    return this.challengesService.initializeUserChallenges(user.sub);
+  async initializeChallenges(@GetUser() userId: string): Promise<any[]> {
+    return this.challengesService.initializeUserChallenges(userId);
   }
 
   @Post()
@@ -31,8 +31,9 @@ export class ChallengesController {
   }
 
   @Get()
-  async findAll(@GetUser() user: any): Promise<any[]> {
-    return this.challengesService.getUserChallenges(user.sub);
+  async findAll(@GetUser() userId: string): Promise<any[]> {
+    console.log('📊 Solicitando desafíos para usuario:', userId);
+    return this.challengesService.getUserChallenges(userId);
   }
 
   @Get(':id')
@@ -45,10 +46,21 @@ export class ChallengesController {
   }
   
   @Put(':id/complete')
-  async completeChallenge(
-    @Param('id') id: string,
-    @GetUser() user: any,
-  ): Promise<any> {
-    return this.challengesService.completeUserChallenge(id, user.sub);
-  }
+async completeChallenge(
+  @Param('id') id: string,
+  @GetUser() userId: string, // 👈 ya devuelve el ID directo
+): Promise<any> {
+  return this.challengesService.completeUserChallenge(id, userId);
+}
+
+@Put(':id/increment')
+async incrementChallenge(
+  @Param('id') id: string,
+  @GetUser() userId: string, // 👈 igual acá
+): Promise<any> {
+  return this.challengesService.incrementUserProgress(id, userId);
+}
+
+
+
 }
