@@ -387,4 +387,40 @@ export class ChallengesService implements OnModuleInit {
       }
     });
   }
+
+  async completeUserChallenge(challengeId: string, userId: string): Promise<UserProgressResponse> {
+  const userChallenge = await this.userChallengeModel.findOne({
+    userId: new Types.ObjectId(userId),
+    challengeId: new Types.ObjectId(challengeId),
+  });
+
+  if (!userChallenge) {
+    throw new NotFoundException('Desafío no encontrado para el usuario');
+  }
+
+  if (userChallenge.completed) {
+    return this.formatUserProgress(userChallenge);
+  }
+
+  // Marcar como completado y otorgar recompensa
+  userChallenge.completed = true;
+  userChallenge.status = 'completed';
+  await userChallenge.save();
+
+  // Otorgar recompensas
+  const challenge = await this.challengeModel.findById(challengeId);
+  if (!challenge) throw new NotFoundException('Desafío global no encontrado');
+
+  await this.userModel.findByIdAndUpdate(userId, {
+    $inc: {
+      coins: challenge.reward.coins,
+      experience: 100,
+      totalCoinsEarned: challenge.reward.coins,
+      challengesCompleted: 1,
+    },
+  });
+
+  return this.formatUserProgress(userChallenge);
+}
+
 }

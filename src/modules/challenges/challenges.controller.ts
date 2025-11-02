@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Put, UseGuards, NotFoundException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Put,
+  UseGuards,
+  NotFoundException,
+} from '@nestjs/common';
 import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { Challenge } from './schemas/challenge.schema';
@@ -34,16 +43,12 @@ export class ChallengesController {
     }
     return challenge;
   }
-
-  @Put(':id/count')
-  async incrementCount(
+  
+  @Put(':id/complete')
+  async completeChallenge(
     @Param('id') id: string,
-    @GetUser() user: any
+    @GetUser() user: any,
   ): Promise<any> {
-    const result = await this.challengesService.incrementUserProgress(id, user.sub);
-    if (!result) {
-      throw new NotFoundException('Desafío no encontrado o ya completado');
-    }
-    return result;
+    return this.challengesService.completeUserChallenge(id, user.sub);
   }
 }
