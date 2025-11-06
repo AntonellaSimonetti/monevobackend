@@ -22,6 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { CreateUserDto, UpdateUserDto, UserResponseDto } from './dto';
+import { UpdateMetaFinancieraDto } from './dto/update-meta-financiera.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../auth/decorators/get-user.decorator';
 import { IUser } from './interfaces/user.interface';
@@ -47,6 +48,57 @@ export class UsersController {
 
   @Get('me')
   @ApiOperation({ summary: 'Get current user data (alias for /current)' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Return current user data',
+    type: UserResponseDto,
+  })
+  async getCurrentUserMe(@Request() req) {
+    const user = await this.usersService.findOne(req.user.id);
+    return user;  // Retornamos el usuario directamente sin usar DTO
+  }
+
+  @Get('meta-financiera')
+  @ApiOperation({ summary: 'Get user financial goal' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Return user financial goal',
+  })
+  async getMetaFinanciera(@Request() req) {
+    const user = await this.usersService.findOne(req.user.id);
+    if (!user) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    return {
+      montoMeta: user.metaFinanciera?.montoMeta || 0,
+      plazoMeses: user.metaFinanciera?.plazoMeses || 12,
+      ahorroActual: user.metaFinanciera?.ahorroActual || 0
+    };
+  }
+
+  @Patch('meta-financiera')
+  @ApiOperation({ summary: 'Update user financial goal' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Financial goal has been successfully updated',
+  })
+  async updateMetaFinanciera(
+    @Request() req,
+    @Body() updateMetaFinancieraDto: UpdateMetaFinancieraDto,
+  ) {
+    const updatedUser = await this.usersService.updateMetaFinanciera(
+      req.user.id,
+      updateMetaFinancieraDto
+    );
+
+    return {
+      montoMeta: updatedUser.metaFinanciera?.montoMeta || 0,
+      plazoMeses: updatedUser.metaFinanciera?.plazoMeses || 12,
+      ahorroActual: updatedUser.metaFinanciera?.ahorroActual || 0,
+      gastoMensual: updatedUser.metaFinanciera?.gastoMensual || 0
+    };
+  }
+
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Return current user data',

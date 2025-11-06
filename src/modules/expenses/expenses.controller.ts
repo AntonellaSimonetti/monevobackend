@@ -30,6 +30,17 @@ import { Response } from 'express';
 export class ExpensesController {
   constructor(private readonly expensesService: ExpensesService) {}
 
+  @Get('gasto-mensual/:userId')
+  @ApiOperation({ summary: 'Get monthly expenses for a user' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Monthly expenses retrieved successfully.',
+    type: Number,
+  })
+  async getGastoMensual(@Param('userId') userId: string) {
+    return await this.expensesService.getGastoMensual(userId);
+  }
+
   @Post('')
   @ApiOperation({ summary: 'Create a new transaction' })
   @ApiResponse({

@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { BaseDocument } from '../../../common/schemas/base.schema';
+import { MetaFinanciera, MetaFinancieraSchema } from './meta-financiera.schema';
 
 export type UserDocument = BaseDocument & User;
 
@@ -17,6 +18,9 @@ export class User {
 
   @Prop({ required: true, unique: true })
   email: string;
+
+  @Prop({ type: MetaFinancieraSchema })
+  metaFinanciera: MetaFinanciera;
 
   @Prop({ required: true })
   password: string;

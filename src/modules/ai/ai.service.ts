@@ -8,63 +8,62 @@ export class AIService {
   private genAI: GoogleGenerativeAI;
 
   constructor() {
-    if (!process.env.GEMINI_API_KEY) {
-      this.logger.warn('GEMINI_API_KEY is not set. AI service will return mock data.');
-    } else {
-      this.genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    }
+    this.logger.log('Inicializando servicio de consejos financieros personalizados.');
   }
 
   async getAdvice(getAdviceDto: GetAdviceDto): Promise<{ tips: string[] }> {
     const { gastoMensual = 0, ahorroActual = 0, meta = 0 } = getAdviceDto;
-
-    const prompt = `
-      Eres un asesor financiero experto en Argentina.
-      Basado en los siguientes datos:
-      - Gasto mensual: $${gastoMensual}
-      - Ahorro actual: $${ahorroActual}
-      - Meta de ahorro: $${meta}
-
-      Proporciona 3 consejos financieros cortos, prácticos y accionables para ayudar a esta persona a alcanzar su meta.
-      Los consejos deben ser relevantes para el contexto argentino.
-      Responde únicamente con un objeto JSON que tenga una propiedad "tips" que sea un array de strings. No incluyas ninguna otra explicación o texto.
-      Ejemplo de respuesta: {"tips": ["Consejo 1", "Consejo 2", "Consejo 3"]}
-    `;
-
-    if (!this.genAI) {
-      return this.getMockAdvice();
-    }
-
-    try {
-      this.logger.log('Calling Gemini API to get financial advice...');
-      const model = this.genAI.getGenerativeModel({ model: 'gemini-pro' });
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      const text = response.text();
-      
-      // Clean the text to ensure it is valid JSON
-      const jsonText = text.replace(/```json|```/g, '').trim();
-      
-      const parsed = JSON.parse(jsonText);
-      return parsed;
-    } catch (error) {
-      this.logger.error('Error calling Gemini API:', error);
-      return {
-        tips: [
-          'Error al contactar la IA. Por favor, revisa la configuración y la API Key.',
-        ],
-      };
-    }
+    return this.getMockAdvice(gastoMensual, ahorroActual, meta);
   }
 
-  private getMockAdvice(): { tips: string[] } {
-    this.logger.warn('Returning mock advice due to missing GEMINI_API_KEY.');
-    return {
-      tips: [
-        '(Dato simulado) Reservá un 10% de cada ingreso apenas lo recibas.',
-        '(Dato simulado) Dá de baja 2 suscripciones que no usás.',
-        '(Dato simulado) Poné un tope semanal para delivery y transporte.',
-      ],
-    };
+  private getMockAdvice(gastoMensual: number, ahorroActual: number, meta: number): { tips: string[] } {
+    this.logger.log('Generando consejos personalizados basados en los datos del usuario.');
+    
+    const porcentajeAhorro = (ahorroActual / meta) * 100;
+    const ahorroFaltante = meta - ahorroActual;
+    const ahorroMensualRecomendado = Math.ceil(ahorroFaltante / 3);
+    const porcentajeGastoRecomendado = Math.ceil((gastoMensual * 0.2) / 100) * 100; // Redondear a centenas
+    
+    // Array de consejos base
+    const consejosBase = [
+      // Consejos de ahorro personalizados
+      `Ahorra $${ahorroMensualRecomendado} por mes para alcanzar tu meta en 3 meses`,
+      `Reduce gastos en $${porcentajeGastoRecomendado} eligiendo marcas alternativas`,
+      `Guarda el 30% de tus ingresos apenas los recibas`,
+      
+      // Consejos de gastos diarios
+      'Compra alimentos no perecederos en cantidad cuando haya ofertas',
+      'Planifica tus comidas semanales para reducir gastos en delivery',
+      'Usa aplicaciones de descuentos y compara precios antes de comprar',
+      
+      // Consejos de hábitos financieros
+      'Registra todos tus gastos diariamente, hasta los más pequeños',
+      'Evita las compras por impulso, espera 24 horas antes de comprar',
+      'Define categorías de gastos y establece límites mensuales',
+      
+      // Consejos para inflación
+      'Anticipa compras de productos básicos antes de aumentos',
+      'Mantén algo de ahorro en dólares como resguardo',
+      'Aprovecha promociones bancarias y cashback en compras',
+      
+      // Consejos de inversión segura
+      'Investiga plazos fijos UVA para proteger tus ahorros',
+      'Considera fondos comunes de inversión conservadores',
+      'Busca cuentas remuneradas para el dinero diario',
+    ];
+
+    // Selecciona 3 consejos aleatorios diferentes
+    const consejosSeleccionados: string[] = [];
+    const indices = new Set();
+    
+    while (consejosSeleccionados.length < 3) {
+      const indice = Math.floor(Math.random() * consejosBase.length);
+      if (!indices.has(indice)) {
+        indices.add(indice);
+        consejosSeleccionados.push(consejosBase[indice]);
+      }
+    }
+
+    return { tips: consejosSeleccionados };
   }
 }

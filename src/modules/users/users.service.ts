@@ -8,14 +8,49 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { User } from './schemas/user.schema';
+import { MetaFinanciera } from './schemas/meta-financiera.schema';
 import { CreateUserDto, UpdateUserDto } from './dto';
+import { UpdateMetaFinancieraDto } from './dto/update-meta-financiera.dto';
 import { IUser } from './interfaces/user.interface';
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger('UsersService');
+
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<IUser>,
+    @InjectModel(MetaFinanciera.name) private readonly metaFinancieraModel: Model<MetaFinanciera>,
   ) {}
+
+  async updateMetaFinanciera(
+    userId: string,
+    updateMetaFinancieraDto: UpdateMetaFinancieraDto,
+  ): Promise<IUser> {
+    this.logger.debug('Updating meta financiera for user:', userId);
+    this.logger.debug('Update data:', updateMetaFinancieraDto);
+
+    try {
+      const user = await this.userModel.findById(userId);
+      if (!user) {
+        throw new NotFoundException('Usuario no encontrado');
+      }
+
+      // Actualizar directamente los campos de meta financiera
+      user.metaFinanciera = {
+        montoMeta: updateMetaFinancieraDto.montoMeta,
+        plazoMeses: updateMetaFinancieraDto.plazoMeses,
+        ahorroActual: updateMetaFinancieraDto.ahorroActual || 0,
+        gastoMensual: updateMetaFinancieraDto.gastoMensual || 0,
+      };
+
+      const updatedUser = await user.save();
+      this.logger.debug('Meta financiera updated successfully:', updatedUser.metaFinanciera);
+      return updatedUser;
+    } catch (error) {
+      this.logger.error('Error updating meta financiera:', error);
+      throw error;
+    }
+  }
 
   async create(createUserDto: CreateUserDto): Promise<IUser> {
     const logger = new Logger('UsersService');
@@ -68,12 +103,14 @@ export class UsersService {
 
   async findOne(id: string): Promise<IUser> {
     try {
-      const user = await this.userModel.findOne({ _id: id });
+      const user = await this.userModel.findById(id).exec();
       if (!user) {
+        this.logger.warn(`User not found with id: ${id}`);
         throw new NotFoundException('User not found');
       }
       return user;
     } catch (error) {
+      this.logger.error(`Error finding user with id ${id}:`, error);
       if (error.name === 'CastError') {
         throw new NotFoundException('User not found - Invalid ID format');
       }

@@ -13,6 +13,24 @@ export class ExpensesService {
     @InjectModel(Transaction.name)
     private readonly transactionModel: Model<ITransaction>,
   ) {}
+
+  async getGastoMensual(userId: string): Promise<number> {
+    const today = new Date();
+    const primerDiaMes = new Date(today.getFullYear(), today.getMonth(), 1);
+    const ultimoDiaMes = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    const gastos = await this.transactionModel.find({
+      userId: userId,
+      date: {
+        $gte: primerDiaMes,
+        $lte: ultimoDiaMes
+      },
+      type: 'expense' // asumiendo que tienes un campo type para diferenciar gastos
+    });
+
+    return gastos.reduce((total, gasto) => total + (gasto.amount || 0), 0);
+  }
+
   async create(createExpensesDto: CreateExpensesDto): Promise<ITransaction> {
     const dateLocal = new Date(`${createExpensesDto.date}T00:00:00`);
 
