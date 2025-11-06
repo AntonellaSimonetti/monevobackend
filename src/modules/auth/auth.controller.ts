@@ -52,6 +52,8 @@ export class AuthController {
     description: 'User already exists with this email.',
   })
   async register(@Body() createUserDto: CreateUserDto) {
+    const logger = new Logger('AuthController');
+    logger.log('📥 Register request received:', JSON.stringify(createUserDto, null, 2));
     return this.authService.register(createUserDto);
   }
 }

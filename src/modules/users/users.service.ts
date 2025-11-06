@@ -20,6 +20,9 @@ export class UsersService {
   async create(createUserDto: CreateUserDto): Promise<IUser> {
     const logger = new Logger('UsersService');
     logger.log('==== Starting User Creation ====');
+    logger.log('createUserDto:', createUserDto);
+
+    logger.log('Received DTO:', JSON.stringify(createUserDto, null, 2));
 
     // verifica si el usuario ya existe
     const existingUser = await this.userModel.findOne({

@@ -12,6 +12,7 @@ import { ExpensesModule } from './modules/expenses/expenses.module';
 import { ChallengesModule } from './modules/challenges/challenges.module';
 import { InternalTransactionModule } from './modules/internal-transaction/internal-transaction.module';
 import { ItemsModule } from './modules/items/items.module';
+import { AIModule } from './modules/ai/ai.module';
 import { SandboxModule } from './modules/sandbox/sandbox.module';
 import databaseConfig from './config/database.config';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -37,10 +38,6 @@ import { APP_GUARD } from '@nestjs/core';
         const dbConfig = configService.get('database');
         return {
           uri: dbConfig.uri,
-          connectionFactory: (connection) => {
-            connection.plugin(mongooseAutopopulate);
-            return connection;
-          },
         };
       },
     }),
@@ -53,6 +50,7 @@ import { APP_GUARD } from '@nestjs/core';
     InternalTransactionModule,
     ItemsModule,
     SandboxModule,
+    AIModule,
   ],
   controllers: [AppController],
   providers: [
