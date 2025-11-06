@@ -14,6 +14,10 @@ import { InternalTransactionModule } from './modules/internal-transaction/intern
 import { ItemsModule } from './modules/items/items.module';
 import { SandboxModule } from './modules/sandbox/sandbox.module';
 import databaseConfig from './config/database.config';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+
 
 @Module({
   imports: [
@@ -22,6 +26,10 @@ import databaseConfig from './config/database.config';
       envFilePath: '.env',
       load: [databaseConfig],
     }),
+    ThrottlerModule.forRoot([{
+      ttl: 60, // tiempo de vida del límite (en segundos)
+      limit: 5, // máximo de requests por IP en ese tiempo
+    }]),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -47,6 +55,12 @@ import databaseConfig from './config/database.config';
     SandboxModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}
